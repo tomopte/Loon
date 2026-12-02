@@ -5778,6 +5778,7 @@ https?:\/\/helper\.2bulu\.com\/(greenPea\/queryTasks|proSpecial\/allData|saveSpl
 # > 麦当劳
 # hostname = api.mcd.cn
 ^https?:\/\/api\.mcd\.cn\/bff\/portal\/home\/splash reject-200
+^https?:\/\/api\.mcd\.cn\/bff\/portal\/richpop\/v2 reject-dict
 
 # > 脉脉
 # hostname = open.taou.com, h3.open.taou.com
