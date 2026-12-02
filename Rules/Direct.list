@@ -10,3 +10,5 @@ DOMAIN,dig.bdurl.net,DIRECT
 DOMAIN,www.googletagmanager.com,DIRECT
 DOMAIN,amdc.m.taobao.com,DIRECT
 DOMAIN,pagead2.googlesyndication.com,DIRECT
+DOMAIN-SUFFIX,shop.lululemon.com,DIRECT
+IP-CIDR,140.205.151.5/32,DIRECT

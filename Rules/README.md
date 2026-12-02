@@ -10,6 +10,7 @@
 | Meta.lsr | Meta 全家（除 Muse/Meta AI） | 时延优选 |
 | Direct.lsr | 苹果、多邻国、抖音相关等 | DIRECT |
 | Reject.lsr | 开屏广告与广告域名 | REJECT / reject-dict |
+| Global.lsr | 其他走时延优选的域名 | 时延优选 |
 
 在 Loon 配置的 `[Remote Rule]` 里按下面顺序添加（顺序就是匹配顺序）：
 
@@ -20,6 +21,7 @@ https://raw.githubusercontent.com/tomopte/Loon/main/Rules/AI-Proxy.lsr, policy=P
 https://raw.githubusercontent.com/tomopte/Loon/main/Rules/Meta.lsr, policy=时延优选, tag=Meta, enabled=true
 https://raw.githubusercontent.com/tomopte/Loon/main/Rules/Direct.lsr, policy=DIRECT, tag=Direct, enabled=true
 https://raw.githubusercontent.com/tomopte/Loon/main/Rules/Reject.lsr, policy=REJECT, tag=Reject, enabled=true
+https://raw.githubusercontent.com/tomopte/Loon/main/Rules/Global.lsr, policy=时延优选, tag=MyGlobal, enabled=true
 ```
 
-本地 `[Rule]` 只留 Muse 那三条置顶和 `FINAL,时延优选` 即可。
+本地 `[Rule]` 只留 Muse 那四条置顶和 `FINAL,时延优选` 即可。
