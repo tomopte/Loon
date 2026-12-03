@@ -20,3 +20,5 @@ DOMAIN,zh.stripchat.com
 DOMAIN-SUFFIX,bestonlinecams.com
 # faphouse.com 成人广告
 DOMAIN-SUFFIX,faphouse.com
+# janusaent.com 成人广告跳转
+DOMAIN-SUFFIX,janusaent.com
