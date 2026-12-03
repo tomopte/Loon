@@ -2,6 +2,7 @@
 # 放在 PROXY-AI 规则之前，避免被国外 AI 规则命中
 # 2026-12-03 追加：apple.com 强制直连（Direct.lsr 里已有但 Loon 里仍匹配到时延优选，改放此处置顶覆盖）
 DOMAIN-SUFFIX,apple.com,DIRECT
+DOMAIN-SUFFIX,icloud.com,DIRECT
 DOMAIN-SUFFIX,deepseek.com,DIRECT
 DOMAIN-SUFFIX,doubao.com,DIRECT
 DOMAIN-SUFFIX,kimi.com,DIRECT
