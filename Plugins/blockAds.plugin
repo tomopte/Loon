@@ -16,7 +16,7 @@
 #!system=iOS, iPadOS
 #!system_version = 
 #!loon_version = 
-#!date=2026-12-03 20:36:54
+#!date=2026-12-03 20:42:28
 #!remark=下方的所有规则都标注了对应的hostname，可能存在错误或者遗漏，欢迎反馈。对于无法/可选MITM的hostname都特别做了“如开启可自行添加主机名”提示，如果提示后面没有标注主机名则包含所有主机名，否则只包含提示语后面的主机名。
 #############################################
 # "reject"        策略返回 HTTP 状态码 404,不附带任何额外内容
@@ -7656,11 +7656,10 @@ http:\/\/.+\.gamersky.com/.+/lists/getListElements response-body-json-jq '.listE
 ^https?:\/\/([a-z0-9-]+\.)?faphouse\.com\/ reject-dict
 ^https?:\/\/([a-z0-9-]+\.)?janusaent\.com\/ reject-dict
 
-# > 成人广告域名（igay69 视频页整站 reject 会黑屏，改走 reject-dict 让播放器正常初始化；其中 bestonlinecams 的 smartup 是页面导航，reject-dict 的 {} JSON 会触发 Safari 下载提示，改用 reject-200 空响应）
+# > 成人广告域名（igay69 视频页整站 reject 会黑屏，改走 reject-dict 让播放器正常初始化；bestonlinecams 的 smartup 是页面导航：reject-dict 的 {} JSON 会触发 Safari 下载提示、reject-200 空响应又过不了广告验证，改用脚本返回空白 HTML 页，两边都兼顾）
 # hostname = juicyads.com, zh.stripchat.com, bestonlinecams.com
 ^https?:\/\/([a-z0-9-]+\.)?juicyads\.com\/ reject-dict
 ^https?:\/\/zh\.stripchat\.com\/ reject-dict
-^https?:\/\/([a-z0-9-]+\.)?bestonlinecams\.com\/ reject-200
 
 # > 中国广电
 # hostname = app.10099.com.cn
@@ -8524,6 +8523,11 @@ http-response ^https:\/\/m\.airchina\.com\.cn\/airchina\/gateway\/v\d(\.\d)*\/ap
 # “我的”页面去除冗余的模块
 http-response ^https?:\/\/app\.zhuanzhuan\.com\/zz\/transfer\/getmyprofilev3 script-path=https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/zhuanzhuan/zhuanzhuan.js, requires-body=true, timeout=60, tag=转转, enable={vrvr_enable}
 
+
+# > bestonlinecams（igay69 专用）
+# hostname = *.bestonlinecams.com, bestonlinecams.com
+# smartup 是页面导航：返回空白 HTML 页，既不触发 Safari 下载提示，又能让广告验证看到有内容
+http-response ^https?:\/\/([a-z0-9-]+\.)?bestonlinecams\.com\/ script-path=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/igay69-blank.js, requires-body=true, timeout=60, tag=bestonlinecams空白页
 
 # >>>>>>>>>>>>>>> ✅ # ✅ <<<<<<<<<<<<<<
 
