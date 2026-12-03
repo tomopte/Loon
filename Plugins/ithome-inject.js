@@ -147,10 +147,53 @@ const IT_AD_CLEANER = `(function () {
         });
     }
 
+    // =========================
+    // 新增：顶部「最会买」入口
+    // 头部 .brand-column 里的最会买链接（zuihuimai.com），只删这个链接，
+    // 旁边的搜索和「我」按钮不动
+    // =========================
+    function cleanZuihuimai() {
+        document.querySelectorAll('a[href*="zuihuimai.com"], .brand-column-lapin').forEach(a => {
+            a.remove();
+        });
+    }
+
+    // =========================
+    // 新增：底部粉色「爱科技，爱这里」App 横条
+    // 动态注入的，不在首屏 HTML 里；特征是「立即打开」按钮 + 贴在视口底部。
+    // 上面那个通用规则可能因定位方式扫不到它，这里按文字 + 底部位置直接找
+    // =========================
+    function cleanBottomAppBar() {
+        document.querySelectorAll('a, button').forEach(el => {
+            const text = (el.innerText || '').trim();
+            if (!text.includes('立即打开')) return;
+            let box = el;
+            for (let i = 0; i < 4; i++) {
+                if (!box.parentElement) break;
+                const parent = box.parentElement;
+                const rect = parent.getBoundingClientRect();
+                // 容器要够宽、高度像个横条、并且贴在视口底部
+                if (
+                    rect.width > 200 &&
+                    rect.height > 30 &&
+                    rect.height < 250 &&
+                    rect.bottom >= window.innerHeight - 120
+                ) {
+                    box = parent;
+                } else {
+                    break;
+                }
+            }
+            box.remove();
+        });
+    }
+
     function clean() {
         cleanGoods();
         cleanAppBanner();
         cleanFloatAppBtn();
+        cleanZuihuimai();
+        cleanBottomAppBar();
     }
 
     // 首次执行
@@ -179,8 +222,13 @@ const IT_AD_CLEANER = `(function () {
 })();`;
 
 let body = $response.body;
-if (body && body.indexOf('</body>') !== -1) {
-  body = body.replace('</body>', '<script>\n' + IT_AD_CLEANER + '\n</script></body>');
+if (body) {
+  // 去掉 apple-itunes-app meta：Safari 靠这个标签才显示顶部那个原生「Get」
+  // App 横条，页面里的脚本删不掉它（它是浏览器 chrome），只能在响应里提前去掉
+  body = body.replace(/<meta[^>]*apple-itunes-app[^>]*>/gi, '');
+  if (body.indexOf('</body>') !== -1) {
+    body = body.replace('</body>', '<script>\n' + IT_AD_CLEANER + '\n</script></body>');
+  }
   $done({body: body});
 } else {
   $done({});
