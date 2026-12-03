@@ -7,6 +7,7 @@ DOMAIN-SUFFIX,itunes.apple.com
 DOMAIN-SUFFIX,icloud.com
 DOMAIN-SUFFIX,duolingo.cn
 DOMAIN-SUFFIX,duolingo.com
+USER-AGENT,"Duolingo*"
 DOMAIN-SUFFIX,aliyuncs.com
 DOMAIN-SUFFIX,tiktok-live.oss-cn-chengdu.aliyuncs.com
 DOMAIN,dig.bdurl.net
