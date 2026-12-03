@@ -3,6 +3,8 @@
 # REPO: https://github.com/tomopte/Loon
 # 中国 AI，走直连
 # 放在 PROXY-AI 规则之前，避免被国外 AI 规则命中
+# 2026-12-03 追加：apple.com 强制直连（Direct.lsr 里已有但 Loon 里仍匹配到时延优选，改放此处置顶覆盖）
+DOMAIN-SUFFIX,apple.com
 DOMAIN-SUFFIX,deepseek.com
 DOMAIN-SUFFIX,doubao.com
 DOMAIN-SUFFIX,kimi.com
