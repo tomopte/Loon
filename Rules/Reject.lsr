@@ -13,11 +13,6 @@ URL-REGEX,^https://ossweb-img\.qq\.com/upload/adw/image/[0-9]{3}/202[0-9]{5}/[a-
 URL-REGEX,^https://thor\.weidian\.com/ares/home\.splash
 DOMAIN-SUFFIX,imtcp3.weidian.com
 DOMAIN-SUFFIX,byzixibyvusagi.com
-DOMAIN-SUFFIX,juicyads.com
-DOMAIN,ck.juicyads.com
-DOMAIN,zh.stripchat.com
-# bestonlinecams.com 成人广告弹窗
-DOMAIN-SUFFIX,bestonlinecams.com
 # ============================================================
 # 以下为 fmz200 上游 filter.lsr（奶思去广告合集）合并内容
 # 原文件：Rules/Upstream/filter.lsr（镜像备份，订阅已移除）
@@ -2686,7 +2681,6 @@ DOMAIN-SUFFIX,jesgoo.com
 DOMAIN-SUFFIX,cdn.jesgoo.com
 DOMAIN-SUFFIX,rcv.jesgoo.com
 DOMAIN-SUFFIX,juicyads.in
-DOMAIN-SUFFIX,adserver.juicyads.com
 DOMAIN-SUFFIX,img.jizzads.com
 DOMAIN-SUFFIX,kejet.com
 DOMAIN-SUFFIX,as.kejet.com
