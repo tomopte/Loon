@@ -18,3 +18,5 @@ DOMAIN,ck.juicyads.com
 DOMAIN,zh.stripchat.com
 # bestonlinecams.com 成人广告弹窗
 DOMAIN-SUFFIX,bestonlinecams.com
+# faphouse.com 成人广告
+DOMAIN-SUFFIX,faphouse.com
