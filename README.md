@@ -33,7 +33,7 @@
 
 | 项目 | 说明 | 链接 |
 |:--|:--|:--|
-| 广告过滤 | 自定义广告过滤插件 | [安装插件](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Ftomopte%2FLoon%2Fmain%2FPlugins%2FLokiAds.lpx) · [查看源码](https://github.com/tomopte/Loon/blob/main/Plugins/blockAds.plugin) |
+| 广告过滤 | 自定义广告过滤插件 | [安装插件](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Ftomopte%2FLoon%2Fmain%2FPlugins%2FLokiAds.lpx) · [查看源码](https://github.com/tomopte/Loon/blob/main/Plugins/LokiAds.lpx) |
 | 配置文件 | Loon 主配置 `loon.lcf` | [查看配置](https://github.com/tomopte/Loon/blob/main/Config/loon.lcf) · [导入 Loon](https://www.nsloon.com/openloon/import?sub=https%3A%2F%2Fraw.githubusercontent.com%2Ftomopte%2FLoon%2Fmain%2FConfig%2Floon.lcf) |
 
 ## 🚀 自用机场推荐
