@@ -15,7 +15,7 @@
 # 4. 地区自动分组：订阅节点按名称自动分到香港 / 日本 / 新加坡 / 美国 / 稀有地区，
 #    时延优选自动挑最快节点。
 # 5. Duolingo Max 解锁：自带插件解锁多邻国 Max 会员（国区端点已适配）。
-# 6. 去广告：自维护 blockAds 插件，拦截掌上英雄联盟、微店开屏等广告，
+# 6. 去广告：自维护 LokiAds 插件，拦截掌上英雄联盟、微店开屏等广告，
 #    活动弹（platstrongshell）不拦，活动页正常显示。
 # 7. 兜底：FINAL 走时延优选。
 #
@@ -179,7 +179,7 @@ updates.g.aaplimg.com = updates.cdn-apple.com.download.ks-cdn.com
 [Plugin]
 # 第三方 .lpx 插件已移除，如需去广告插件请自行添加
 https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/duolingo-max.plugin, enabled=true
-https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/blockAds.plugin, enabled=true
+https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/LokiAds.lpx, enabled=true
 https://rucu6.pages.dev/Plugins/webpage.lpx, enabled=true
 https://rucu6.pages.dev/Plugins/myblockads.lpx, enabled=true
 https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/script/startup/startup.lnplugin, enabled=true
