@@ -1,14 +1,14 @@
 #!name=LokiAds
 #!desc=自用去广告合集：奶思 blockAds（约730款APP/小程序）+ RuCu6 MyBlockAds 合并版，tomopte 维护。某些APP要清除缓存或者重新安装拦截广告才会生效！
 #!author=奶思 & RuCu6 原作 · 维护者 @tomopte
-#!icon=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/LokiAds.png
+#!icon=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/image.png
 #!homepage=https://github.com/tomopte
 #!raw-url=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/LokiAds.lpx
 #!category=LokiAds
 #!tag=去广告, fmz200, 奶思, RuCu6
 #!system=iOS, iPadOS
 #!loon_version=3.5.1(978)
-#!date=2026-12-05 11:14:23
+#!date=2026-12-05 11:17:49
 #!remark=由 blockAds.plugin 与 LokiAds.lpx（原 RuCu6 MyBlockAds）于 2026-12-05 合并。规则明细见注释；无法/可选 MITM 的 hostname 有特别提示。
 
 [Argument]
