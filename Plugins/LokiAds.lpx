@@ -8,7 +8,7 @@
 #!tag=去广告, fmz200, 奶思, RuCu6
 #!system=iOS, iPadOS
 #!loon_version=3.5.1(978)
-#!date=2026-12-07 08:57:32
+#!date=2026-12-07 20:25:04
 #!remark=由 blockAds.plugin 与 LokiAds.lpx（原 RuCu6 MyBlockAds）于 2026-12-05 合并。规则明细见注释；无法/可选 MITM 的 hostname 有特别提示。
 
 [Argument]
@@ -2632,7 +2632,7 @@ DOMAIN-SUFFIX,v.admaster.com.cn, REJECT
 DOMAIN-SUFFIX,v2.reachmax.cn, REJECT
 DOMAIN-SUFFIX,server.m.pp.cn, REJECT
 DOMAIN-SUFFIX,puds.ucweb.com, REJECT
-DOMAIN-SUFFIX,wgo.mmstat.com, REJECT
+# DOMAIN-SUFFIX,wgo.mmstat.com, REJECT
 DOMAIN-SUFFIX,log.cs.pp.cn, REJECT
 DOMAIN-SUFFIX,applog.uc.cn, REJECT
 DOMAIN-SUFFIX,afpapi.alimama.com, REJECT
