@@ -4,10 +4,10 @@
 
 | 文件 | 用途 | 策略 |
 |---|---|---|
-| Muse-US.lsr | Muse / Meta AI | United States |
+| Muse-US.lsr | Muse / Meta AI、Facebook | United States |
 | CN-AI-Direct.lsr | 中国 AI | DIRECT |
 | AI-Proxy.lsr | Google 全家 + 国外 AI | PROXY-AI |
-| Meta.lsr | Meta 全家（除 Muse/Meta AI） | 时延优选 |
+| Meta.lsr | Meta 全家（除 Muse/Meta AI、Facebook） | 时延优选 |
 | Direct.lsr | 苹果、多邻国、抖音相关等 | DIRECT |
 | Reject.lsr | 开屏广告与广告域名 | REJECT / reject-dict |
 | Global.lsr | 其他走时延优选的域名 | 时延优选 |
@@ -24,4 +24,4 @@ https://raw.githubusercontent.com/tomopte/Loon/main/Rules/Reject.lsr, policy=REJ
 https://raw.githubusercontent.com/tomopte/Loon/main/Rules/Global.lsr, policy=时延优选, tag=MyGlobal, enabled=true
 ```
 
-本地 `[Rule]` 只留 Muse 那四条置顶和 `FINAL,时延优选` 即可。
+本地 `[Rule]` 只留 Muse-US 那几条置顶和 `FINAL,时延优选` 即可。

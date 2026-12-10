@@ -1,11 +1,9 @@
 # NAME: Meta
 # AUTHOR: tomopte
 # REPO: https://github.com/tomopte/Loon
-# Meta 全家（除 muse.ai / meta.ai 走美国组外），走时延优选
+# Meta 全家（muse.ai / meta.ai 与 Facebook 走 Muse-US 美国组），走时延优选
+# 2026-12-11 facebook.com / fb.com / fbcdn.net 已移至 Muse-US.lsr
 DOMAIN,meta.graph.meta.com
-DOMAIN-SUFFIX,facebook.com
-DOMAIN-SUFFIX,fb.com
-DOMAIN-SUFFIX,fbcdn.net
 DOMAIN-SUFFIX,instagram.com
 DOMAIN-SUFFIX,cdninstagram.com
 DOMAIN-SUFFIX,whatsapp.com

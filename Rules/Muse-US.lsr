@@ -1,9 +1,13 @@
 # NAME: Muse-US
 # AUTHOR: tomopte
 # REPO: https://github.com/tomopte/Loon
-# Muse / Meta AI，走美国策略组（机场美国节点）
+# Muse / Meta AI 与 Facebook，走美国策略组（机场美国节点）
 # 必须放在最前面，盖过其他 Meta / AI 规则
+# 2026-12-11 facebook.com / fb.com / fbcdn.net 从 Meta.lsr 移入
 DOMAIN,hatch-api.meta.ai
 DOMAIN-SUFFIX,hatch.metaaivm.com
 DOMAIN-SUFFIX,muse.ai
 DOMAIN-SUFFIX,meta.ai
+DOMAIN-SUFFIX,facebook.com
+DOMAIN-SUFFIX,fb.com
+DOMAIN-SUFFIX,fbcdn.net
