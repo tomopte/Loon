@@ -4,3 +4,4 @@
 # Pickle 走美国低延迟节点（避免绕日本 AWS）
 DOMAIN-SUFFIX,pickle.com
 DOMAIN-SUFFIX,stytch.com
+DOMAIN-SUFFIX,picklemem.com
