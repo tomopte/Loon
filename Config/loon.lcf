@@ -183,5 +183,5 @@ https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/LokiAds.lpx, enabled
 https://rucu6.pages.dev/Plugins/webpage.lpx, enabled=true
 https://rucu6.pages.dev/Plugins/myblockads.lpx, enabled=true
 https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/script/startup/startup.lnplugin, enabled=true
-https://loon.103516.xyz/Plugin/Sub-Store.lpx, policy=时延优选, enabled=true
-https://loon.103516.xyz/Plugin/BoxJs.lpx, policy=时延优选, enabled=true
+https://cdn.jsdelivr.net/gh/sub-store-org/Sub-Store@master/config/Loon.plugin, policy=时延优选, enabled=true
+https://cdn.jsdelivr.net/gh/chavyleung/scripts@master/box/rewrite/boxjs.rewrite.loon.plugin, policy=时延优选, enabled=true
