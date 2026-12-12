@@ -14,3 +14,5 @@ DOMAIN-SUFFIX,threads.com
 DOMAIN-SUFFIX,meta.com
 DOMAIN-SUFFIX,meta.net
 DOMAIN-SUFFIX,oculus.com
+# 2026-12-12 加入 fbsbx.com（Facebook / Instagram 静态资源 CDN）
+DOMAIN-SUFFIX,fbsbx.com
