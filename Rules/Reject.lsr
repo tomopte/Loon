@@ -1717,7 +1717,6 @@ DOMAIN,lf9-cdn-tos.bytegecko.com
 DOMAIN,novel.pangolin-sdk-toutiao.com
 # > 淘宝
 DOMAIN-SUFFIX,apoll.m.taobao.com
-DOMAIN-SUFFIX,h-adashx.ut.taobao.com
 DOMAIN-SUFFIX,w.m.taobao.com
 DOMAIN,tunion-api.m.taobao.com
 DOMAIN-SUFFIX,re.m.taobao.com
@@ -2572,7 +2571,6 @@ DOMAIN-SUFFIX,getui.com
 DOMAIN-SUFFIX,getui.net
 DOMAIN-SUFFIX,gepush.com
 DOMAIN-SUFFIX,igexin.com
-DOMAIN-SUFFIX,log.aliyuncs.com
 DOMAIN-SUFFIX,cdntips.net
 DOMAIN-SUFFIX,tfogc.com
 DOMAIN-KEYWORD,umeng

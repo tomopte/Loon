@@ -8,7 +8,7 @@
 #!tag=去广告, fmz200, 奶思, RuCu6
 #!system=iOS, iPadOS
 #!loon_version=3.5.1(978)
-#!date=2026-12-10 15:11:58
+#!date=2026-12-13 09:01:02
 #!remark=由 blockAds.plugin 与 LokiAds.lpx（原 RuCu6 MyBlockAds）于 2026-12-05 合并。规则明细见注释；无法/可选 MITM 的 hostname 有特别提示。
 
 [Argument]
@@ -92,7 +92,9 @@ vrvr_enable = switch,true,false,tag=转转-脚本开关
 
 [Rule]
 # >>>>>>>>>>>>>>> ✅ 0 ✅ <<<<<<<<<<<<<<
-
+# 2026-12-13 放行 log.aliyuncs.com 与 h-adashx.ut.taobao.com（置于顶部，避免被 ut.taobao.com / aliyuncs.com 的子域名 REJECT 误杀）
+DOMAIN-SUFFIX, log.aliyuncs.com, DIRECT
+DOMAIN-SUFFIX, h-adashx.ut.taobao.com, DIRECT
 
 # >>>>>>>>>>>>>>> ✅ 1 ✅ <<<<<<<<<<<<<<
 
@@ -2381,7 +2383,7 @@ DOMAIN-SUFFIX, ivy.pconline.com.cn, REJECT
 # > 淘宝
 # hostname = acs.m.taobao.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com
 DOMAIN-SUFFIX,apoll.m.taobao.com, REJECT
-DOMAIN-SUFFIX,h-adashx.ut.taobao.com, REJECT
+# DOMAIN-SUFFIX,h-adashx.ut.taobao.com, REJECT
 DOMAIN-SUFFIX,w.m.taobao.com, REJECT
 DOMAIN, tunion-api.m.taobao.com, REJECT
 DOMAIN-SUFFIX,re.m.taobao.com, REJECT
@@ -3617,7 +3619,7 @@ DOMAIN-SUFFIX, getui.com, REJECT
 DOMAIN-SUFFIX, getui.net, REJECT
 DOMAIN-SUFFIX, gepush.com, REJECT
 DOMAIN-SUFFIX, igexin.com, REJECT
-DOMAIN-SUFFIX, log.aliyuncs.com, REJECT
+# DOMAIN-SUFFIX, log.aliyuncs.com, REJECT
 DOMAIN-SUFFIX, zlsdk.1rtb.net, REJECT
 DOMAIN-SUFFIX, cdntips.net, REJECT
 DOMAIN-SUFFIX, tfogc.com, REJECT

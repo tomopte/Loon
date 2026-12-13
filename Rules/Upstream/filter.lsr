@@ -2188,7 +2188,6 @@ host, novel.pangolin-sdk-toutiao.com
 
 # > 淘宝
 host-suffix, apoll.m.taobao.com
-host-suffix, h-adashx.ut.taobao.com
 host-suffix, w.m.taobao.com
 host, tunion-api.m.taobao.com
 # host-suffix, ai.m.taobao.com, reject
@@ -3282,7 +3281,6 @@ host-suffix, getui.com
 host-suffix, getui.net
 host-suffix, gepush.com
 host-suffix, igexin.com
-host-suffix, log.aliyuncs.com
 host-suffix, zlsdk.1rtb.net
 host-suffix, cdntips.net
 host-suffix, tfogc.com
