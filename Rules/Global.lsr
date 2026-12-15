@@ -7,6 +7,7 @@
 #   与自有配置重复 34 条已删；kelee Global 订阅保持禁用。剩余未迁移部分如需恢复，重新启用 kelee Global 订阅即可）
 DOMAIN-SUFFIX,charliebymz.com
 DOMAIN-SUFFIX,cdn.shopify.com
+DOMAIN-SUFFIX,shop.lululemon.com
 DOMAIN,practivate.adobe
 DOMAIN,yangzhi.app
 DOMAIN,rsshub.woodland.cafe
