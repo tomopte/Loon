@@ -2,8 +2,9 @@
 #!desc=仅保留歌词补全与简中翻译（网易云/QQ音乐现成翻译优先，其次机翻），不改会员配置、不去广告，适配 EeveeSpotify
 #!author=Reukix & LinkPass888 · 维护者 @tomopte
 #!homepage=https://github.com/LinkPass888/Surge
+#!icon=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Spotify.png
 #!category=音乐
-#!date=2026-12-19 00:49:00
+#!date=2026-12-19 00:53:00
 #!system=iOS, iPadOS
 #!remark=需在 EeveeSpotify 设置 → 歌词 → 歌词源 中选择「不替换歌词 (Do Not Replace Lyrics)」，避免客户端拦截覆盖。
 
