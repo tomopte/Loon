@@ -3,7 +3,7 @@
 #!author=Minis / Loki
 #!icon=https://raw.githubusercontent.com/k6nfmm7dbr-commits/douyin-lite/main/icon.png
 #!homepage=https://github.com/k6nfmm7dbr-commits/douyin-lite
-#!date=2026-12-25
+#!date=2026-12-25 16:59
 
 [Rule]
 DOMAIN-SUFFIX,pangle.cn,REJECT
