@@ -2,10 +2,10 @@
 #!desc=关闭 adverts 标记，去掉顶部升级横幅。需要 MITM。
 #!author=Loki
 #!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/6d/92/50/6d925013-dcb6-1a99-a6f5-21b00d5c7007/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.png
-#!date=2026-12-25
+#!date=2026-12-25 21:22:54
 
 [Script]
-http-response ^https://mobile\.flightradar24\.com/mobile/(user-session|subscribe|settings) script-path=https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/flightradar24-no-ads.js, requires-body=true, tag=Flightradar24去广告
+response if ${url} ~= /^https:\/\/mobile\.flightradar24\.com\/mobile\/(user-session|subscribe|settings)/i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/flightradar24-no-ads.js") with tag="Flightradar24去广告", requires_body=true
 
-[Mitm]
-hostname = mobile.flightradar24.com
+[MitM]
+hostname=mobile.flightradar24.com
