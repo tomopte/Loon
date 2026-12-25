@@ -1,7 +1,7 @@
 #!name=Flightradar24 去广告横幅
 #!desc=关闭 adverts 标记，去掉顶部升级横幅。需要 MITM。
 #!author=Loki
-#!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/6d/92/50/6d925013-dcb6-1a99-a6f5-21b00d5c7007/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg
+#!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/6d/92/50/6d925013-dcb6-1a99-a6f5-21b00d5c7007/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.png
 #!date=2026-12-25
 
 [Script]
