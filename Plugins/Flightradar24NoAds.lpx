@@ -1,0 +1,10 @@
+#!name=Flightradar24 去广告横幅
+#!desc=关闭 adverts 标记，去掉顶部升级横幅。需要 MITM。
+#!author=Loki
+#!date=2026-12-25
+
+[Script]
+http-response ^https://mobile\.flightradar24\.com/mobile/(user-session|subscribe) script-path=https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/flightradar24-no-ads.js, requires-body=true, tag=Flightradar24去广告
+
+[Mitm]
+hostname = mobile.flightradar24.com
