@@ -28,7 +28,7 @@ DOMAIN-SUFFIX,volceapplog.com,REJECT
 ^https://zlink\.ugsdk\.cn/ad/ mock-response-body data-type=json data="{}" status-code=200
 
 [Mitm]
-hostname = aweme.snssdk.com, api*-normal-*.amemv.com, zlink.ugsdk.cn
+hostname = aweme.snssdk.com, zlink.ugsdk.cn
 
 [Script]
 http-response ^https://(aweme\.snssdk\.com|api[0-9]*-normal-[a-z0-9-]+\.amemv\.com)/aweme/v[12]/(feed|follow/feed)/ script-path=https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/douyin-feed-ad.js, requires-body=true, tag=抖音信息流去广告
