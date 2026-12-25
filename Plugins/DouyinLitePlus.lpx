@@ -1,0 +1,31 @@
+#!name=抖音瘦身 Plus
+#!desc=穿山甲/巨量引擎域名拦截 + 信息流广告接口返回空 JSON。需要 MITM。原项目 k6nfmm7dbr-commits/douyin-lite，Loki 转 Loon 版。
+#!author=Minis / Loki
+#!icon=https://raw.githubusercontent.com/k6nfmm7dbr-commits/douyin-lite/main/icon.png
+#!homepage=https://github.com/k6nfmm7dbr-commits/douyin-lite
+#!date=2026-12-25
+
+[Rule]
+DOMAIN-SUFFIX,pangle.cn,REJECT
+DOMAIN-SUFFIX,pangle.io,REJECT
+DOMAIN-KEYWORD,pangolin,REJECT
+DOMAIN-KEYWORD,pglstatp-toutiao,REJECT
+DOMAIN-SUFFIX,oceanengine.com,REJECT
+DOMAIN-SUFFIX,oceanengine.cn,REJECT
+DOMAIN-SUFFIX,ad.toutiao.com,REJECT
+DOMAIN-SUFFIX,adshare.toutiao.com,REJECT
+DOMAIN-SUFFIX,shoppingads.cn,REJECT
+DOMAIN-KEYWORD,panplayable-toutiao,REJECT
+DOMAIN,extlog.snssdk.com,REJECT
+DOMAIN,mcs.snssdk.com,REJECT
+DOMAIN,sdfp.snssdk.com,REJECT
+DOMAIN-SUFFIX,bds.snssdk.com,REJECT
+DOMAIN-SUFFIX,ctobsnssdk.com,REJECT
+DOMAIN-SUFFIX,volceapplog.com,REJECT
+
+[Rewrite]
+^https://(aweme\.snssdk\.com|api[0-9]*-normal-[a-z0-9-]+\.amemv\.com)/api/ad/ mock-response-body data-type=json data="{}" status-code=200
+^https://zlink\.ugsdk\.cn/ad/ mock-response-body data-type=json data="{}" status-code=200
+
+[Mitm]
+hostname = aweme.snssdk.com, api*-normal-*.amemv.com, zlink.ugsdk.cn
