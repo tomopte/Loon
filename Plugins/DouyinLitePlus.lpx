@@ -3,7 +3,7 @@
 #!author=Minis / Loki
 #!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d6/10/1b/d6101b5c-1f52-3623-2514-711a1eec0c87/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-85-220.png/512x512bb.png
 #!homepage=https://github.com/k6nfmm7dbr-commits/douyin-lite
-#!date=2026-12-25 17:04
+#!date=2026-12-25 19:12
 
 [Rule]
 DOMAIN-SUFFIX,pangle.cn,REJECT
@@ -28,7 +28,7 @@ DOMAIN-SUFFIX,volceapplog.com,REJECT
 ^https://zlink\.ugsdk\.cn/ad/ mock-response-body data-type=json data="{}" status-code=200
 
 [Mitm]
-hostname = aweme.snssdk.com, zlink.ugsdk.cn
+hostname = aweme.snssdk.com, zlink.ugsdk.cn, api*-normal-*.amemv.com
 
 [Script]
 http-response ^https://(aweme\.snssdk\.com|api[0-9]*-normal-[a-z0-9-]+\.amemv\.com)/aweme/v[12]/(feed|follow/feed)/ script-path=https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/douyin-feed-ad.js, requires-body=true, tag=抖音信息流去广告
