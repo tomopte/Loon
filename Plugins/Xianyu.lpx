@@ -4,7 +4,7 @@
 #!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/xianyu.png
 #!homepage=https://github.com/tomopte
 #!raw-url=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/Xianyu.lpx
-#!date=2026-12-31 00:32:23
+#!date=2026-12-31 00:37:00
 
 [Argument]
 xianyu_enable = switch,true,false,tag=闲鱼-去广告开关
@@ -18,6 +18,8 @@ AND,((DOMAIN-SUFFIX,goofish.com),(PROTOCOL,QUIC)),REJECT
 AND,((DOMAIN,acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT
 AND,((DOMAIN,guide-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT
 DOMAIN-KEYWORD,iyes.youku.com,REJECT
+# Live Photo 配对视频专用域名（详情轮播自动播打断音乐；脚本已剥图片 URL 的 ~livephoto~ 标记，这里兜底已缓存的详情数据。Rule 段不受开关控制）
+DOMAIN,livephoto.cloudvideocdn.taobao.com,REJECT
 AND,((URL-REGEX,"^http://.+/amdc/mobileDispatch"),(USER-AGENT,"%E9%97%B2%E9%B1%BC*")),REJECT
 
 [Rewrite]
@@ -50,7 +52,7 @@ request if ${xianyu_enable} == true && ${url} ~= /^https:\/\/guide-acs\.m\.taoba
 
 [Script]
 # > 闲鱼首页/详情脚本（自托管 xianyu.js，删营销卡片/图标行 + 带「广告」标签的推荐商品 bizType=ad，保留正常商品；xianyu_no_live 开时剥 Live Photo 字段/配对视频，详情轮播只剩静态图）
-response if ${xianyu_enable} == true && ${url} ~= /^https?:\/\/(?:acs|g-acs)\.m\.(?:goofish|taobao)\.com\/gw\/(?:mtop\.taobao\.idle|mtop\.idle\.|com\.taobao\.idle)/i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/xianyu.js?v=202612310032", {${xianyu_no_live}}) with tag="xianyu_home", timeout=10, requires_body=true
+response if ${xianyu_enable} == true && ${url} ~= /^https?:\/\/(?:acs|g-acs)\.m\.(?:goofish|taobao)\.com\/gw\/(?:mtop\.taobao\.idle|mtop\.idle\.|com\.taobao\.idle)/i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/xianyu.js?v=202612310037", {${xianyu_no_live}}) with tag="xianyu_home", timeout=10, requires_body=true
 
 [MITM]
 hostname = acs.m.goofish.com, g-acs.m.goofish.com, acs.m.taobao.com, g-acs.m.taobao.com, guide-acs.m.taobao.com
