@@ -4431,12 +4431,11 @@ DOMAIN-SUFFIX, wkanx.com, REJECT
 DOMAIN-SUFFIX, wxs.qq.com, REJECT
 DOMAIN, badjs.weixinbridge.com, REJECT
 
-
 # ======= X ======= #
 # 迅雷 解除版权限制
 #DOMAIN, hub5btmain.v6.shub.sandai.net, REJECT
 #DOMAIN, hub5emu.v6.shub.sandai.net, REJECT
-#DOMAIN hub5idx.v6.shub.sandai.net, REJECT
+#DOMAIN, hub5idx.v6.shub.sandai.net, REJECT
 
 # ======= Y ======= #
 # 移花宫
