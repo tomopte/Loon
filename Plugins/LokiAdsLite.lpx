@@ -4,7 +4,7 @@
 #!icon=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/image.png
 #!homepage=https://github.com/tomopte
 #!raw-url=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/LokiAdsLite.lpx
-#!date=2026-12-30 14:56:18
+#!date=2026-12-30 15:02:16
 
 # ============================================================
 # LokiAds Lite 自改指南（改之前先看这里）
@@ -100,7 +100,7 @@ starbucks_enable = switch,true,false,tag=星巴克-去广告开关
 douban_enable = switch,true,false,tag=豆瓣-去广告开关
 ithome_enable = switch,true,false,tag=IT之家-去广告开关
 webpage_enable = switch,true,false,tag=网页去广告-开关,desc=RuCu6 WebPage 合并版（只留常用）：百度/豆瓣m站网页去广告、google.cn 重定向、kelee UA 伪装
-igay69_enable = switch,true,false,tag=igay69-去广告开关,desc=igay69 广告验证绕过：faphouse/janusaent/juicyads/stripchat reject-dict，bestonlinecams 空白页脚本
+igay69_enable = switch,true,false,tag=成人站去广告-开关,desc=成人站去广告：faphouse/janusaent/juicyads/stripchat reject-dict，bestonlinecams 空白页脚本
 webpage_adult_enable = switch,true,false,tag=成人网页去广告-开关,desc=RuCu6 WebPage 成人站全量：123AV/TwiXive/观影/黑料网/javranking/夜未央/移花宫/字母圈/E-Hentai/Hanime/JavDB/MissAV/PornHub/wumaobi/Avple，脚本自托管 webpage_*.js
 
 [Rule]
