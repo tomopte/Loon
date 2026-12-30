@@ -46,7 +46,7 @@ const LIVEKEY=/live_?photo|live_?pic|live_?image|live_?img|motion_?photo|dynamic
 const LIVEFLAG=/^(is|has|support|enable|can|allow)/i;
 const TYPEKEY=/^(type|mediaType|picType|imageType|resourceType|contentType|media_type)$/i;
 const LIVETYPE=/^(live|live_?photo|livephoto|motion_?photo|dynamic_?photo|live_?pic)$/i;
-const VIDEOKEY=/^(videoUrl|videoURL|video_url|playUrl|playURL|play_url|mp4Url|movUrl|video|videoInfo|videoId|video_id)$/i;
+const VIDEOKEY=/^(videoUrl|videoURL|video_url|playUrl|playURL|play_url|mp4Url|movUrl|video|videoInfo|videoPlayInfo|playInfo|videoId|video_id|liveVideoUrl|motionUrl)$/i;
 const IMGKEY=/^(picUrl|imageUrl|imgUrl|url|pic|image|cover|coverUrl|thumbnail|thumbUrl)$/i;
 function falsify(v){
   if(typeof v==="boolean") return false;
@@ -55,15 +55,22 @@ function falsify(v){
   return v;
 }
 function stripLive(node){
-  if(Array.isArray(node)){ for(let i=0;i<node.length;i++){ if(typeof node[i]==="string") node[i]=node[i].replace(/~livephoto~/gi,""); else stripLive(node[i]); } return node; }
-  if(!node||typeof node!=="object") return node;
+  // returns true if this subtree contained a live marker, so ancestors can
+  // drop sibling video fields (detail: imageInfos[] carries ~livephoto~ in
+  // the still URL while videoPlayInfo sits on the parent component; the
+  // image then shows static but the player still grabs the audio session
+  // and kills background music, log 2026-12-31 00:43, no mp4 request).
+  if(Array.isArray(node)){ let any=false; for(let i=0;i<node.length;i++){ if(typeof node[i]==="string"){ if(/~livephoto~/i.test(node[i])) any=true; node[i]=node[i].replace(/~livephoto~/gi,""); } else if(stripLive(node[i])) any=true; } return any; }
+  if(!node||typeof node!=="object") return false;
   const keys=Object.keys(node);
   let live=false;
   for(const k of keys){
     if(LIVEKEY.test(k)) live=true;
     if(TYPEKEY.test(k)&&typeof node[k]==="string"&&LIVETYPE.test(node[k].trim())) live=true;
     if(/^live$/i.test(k)&&truthy(node[k])&&keys.some(x=>IMGKEY.test(x))) live=true;
+    if(typeof node[k]==="string"&&/~livephoto~/i.test(node[k])) live=true;
   }
+  let childLive=false;
   for(const k of keys){
     const v=node[k];
     if(LIVEKEY.test(k)){
@@ -81,12 +88,15 @@ function stripLive(node){
     // Removing the marker serves the same still (CDN 200 verified).
     if(typeof v==="string"&&/~livephoto~/i.test(v)){ node[k]=v.replace(/~livephoto~/gi,""); continue; }
     if(typeof v==="string"&&/live/i.test(v)&&/^\s*[\[{]/.test(v)){
-      try{ const p=JSON.parse(v); stripLive(p); node[k]=JSON.stringify(p); }catch(e){}
+      try{ const p=JSON.parse(v); if(stripLive(p)) childLive=true; node[k]=JSON.stringify(p); }catch(e){}
       continue;
     }
-    stripLive(v);
+    if(stripLive(v)) childLive=true;
   }
-  return node;
+  if(live||childLive){
+    for(const k of Object.keys(node)) if(VIDEOKEY.test(k)) delete node[k];
+  }
+  return live||childLive;
 }
 const BAD = ["闲鱼币","神奇鱼塘","闲鱼游戏","现金签到","闲鱼个人财报","超强擦亮","托管无忧卖","闲鱼小法庭","闲鱼公约","每日赚币","签到领红包","1分钱领好礼","兑10元现金","借钱","闲鱼回收","猜你想卖","免费上门","竞拍价更高","预估赚","含补贴"];
 // 猜你喜欢 section markers: never delete the section wholesale (nested ad/marketing inside still cleaned)
