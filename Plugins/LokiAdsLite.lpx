@@ -94,7 +94,7 @@ AND, ((URL-REGEX, "^http:\/\/\[[0-9a-fA-F:]+\]\/d(\d)?\?"), (USER-AGENT, "*com.x
 AND, ((DOMAIN, api.pinduoduo.com), (PROTOCOL, QUIC)), REJECT
 AND, ((DOMAIN-SUFFIX, chat.bilibili.com), (OR, ((DOMAIN-KEYWORD, stun), (DOMAIN-KEYWORD, tracker), (DOMAIN-KEYWORD, p2p)))), REJECT
 AND, ((OR, ((IP-ASN, 714, no-resolve), (IP-ASN, 6185, no-resolve))), (PROTOCOL, QUIC)), REJECT-DROP
-DOMAIN, ad.12306.cn, DIRECT
+DOMAIN, ad.12306.cn, REJECT
 USER-AGENT, "httpdns*", REJECT
 USER-AGENT, "httpsdns*", REJECT
 USER-AGENT, "Httpdns*", REJECT
