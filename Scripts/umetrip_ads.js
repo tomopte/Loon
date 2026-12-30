@@ -8,12 +8,13 @@
  * 1000002  首页横幅/券/广播   umehome.umetrip.com
  * 1370126  行程页「开会员」悬浮条 activity.umetrip.com
  * 1100001  「我」页营销卡片     umerp.umetrip.com
+ * 1420002/1370286/1430064  首页顶部广告位（黑框占位，杏九脚本空响应名单）
  *
  * 维护：@tomopte
  * 仓库：https://github.com/tomopte/Loon
  */
 
-const AD_RPID = ["1000019", "1000002", "1370126", "1100001"];
+const AD_RPID = ["1000019", "1000002", "1370126", "1100001", "1420002", "1370286", "1430064"];
 
 const headers = $request.headers || {};
 const rpid = String(headers.rpid || headers.Rpid || "");
