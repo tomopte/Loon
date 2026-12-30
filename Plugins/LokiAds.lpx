@@ -8,7 +8,7 @@
 #!tag=去广告, fmz200, 奶思, RuCu6
 #!system=iOS, iPadOS
 #!loon_version=3.5.1(978)
-#!date=2026-12-15 00:15:00
+#!date=2026-12-30 09:20:24
 #!remark=由 blockAds.plugin 与 LokiAds.lpx（原 RuCu6 MyBlockAds）于 2026-12-05 合并。规则明细见注释；无法/可选 MITM 的 hostname 有特别提示。
 
 [Argument]
@@ -903,7 +903,6 @@ DOMAIN, tnc3-aliec2.snssdk.com, REJECT
 #DOMAIN, i.snssdk.com, REJECT
 DOMAIN, v6-novelapp.ixigua.com, REJECT
 DOMAIN, msync-im1-vip6-std.easemob.com, REJECT
-DOMAIN, apd-pcdnwxlogin.teg.tencent-cloud.net, REJECT
 DOMAIN, api.iegadp.qq.com, REJECT
 DOMAIN-SUFFIX, novelapp.ixigua.com, REJECT
 DOMAIN-SUFFIX, default.ixigua.com, REJECT
@@ -4431,13 +4430,13 @@ DOMAIN-SUFFIX, wkanx.com, REJECT
 # 微信
 DOMAIN-SUFFIX, wxs.qq.com, REJECT
 DOMAIN, badjs.weixinbridge.com, REJECT
-DOMAIN, dns.weixin.qq.com.cn, REJECT
+
 
 # ======= X ======= #
 # 迅雷 解除版权限制
 #DOMAIN, hub5btmain.v6.shub.sandai.net, REJECT
 #DOMAIN, hub5emu.v6.shub.sandai.net, REJECT
-#DOMAIN, hub5idx.v6.shub.sandai.net, REJECT
+#DOMAIN hub5idx.v6.shub.sandai.net, REJECT
 
 # ======= Y ======= #
 # 移花宫
