@@ -8,7 +8,7 @@
 #!tag=去广告, fmz200, 奶思, RuCu6
 #!system=iOS, iPadOS
 #!loon_version=3.5.1(978)
-#!date=2026-12-30 09:20:24
+#!date=2026-12-30 09:33:31
 #!remark=由 blockAds.plugin 与 LokiAds.lpx（原 RuCu6 MyBlockAds）于 2026-12-05 合并。规则明细见注释；无法/可选 MITM 的 hostname 有特别提示。
 
 [Argument]
@@ -2170,7 +2170,6 @@ DOMAIN-SUFFIX, ad.weshineapp.com, REJECT
 # > 深圳通
 # hostname = ecard.shenzhentong.com
 # 微信小程序, REJECT
-DOMAIN-SUFFIX,wxsnsdythumb.wxs.qq.com, REJECT
 
 # > 什么值得买
 # hostname = homepage-api.smzdm.com, haojia-api.smzdm.com, app-api.smzdm.com, user-api.smzdm.com, article-api.smzdm.com, qianbao.smzdm.com, s-api.smzdm.com, haojia.m.smzdm.com
@@ -4428,7 +4427,6 @@ DOMAIN-SUFFIX, aishuttler.com, REJECT
 DOMAIN-SUFFIX, wkanx.com, REJECT
 
 # 微信
-DOMAIN-SUFFIX, wxs.qq.com, REJECT
 DOMAIN, badjs.weixinbridge.com, REJECT
 
 # ======= X ======= #
