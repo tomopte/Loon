@@ -26,6 +26,9 @@ function isCard(node){
 const LISTKEY = /^(items|itemList|list|sections|feedsList|resultList|cards|children|commodities|goodsList)$/i;
 const TAGKEY = /tag|label|badge|corner|mark/i;
 function truthy(v){ return v===true || v===1 || v==="1" || v==="true" || v==="yes"; }
+// ishowshu/goofish.js (via fmz200 XianYu.lpx): home feed ad sections carry
+// data.bizType==="AD" (or "homepage"); normal items data.cardTypeValue==="Item";
+// search ads exContent.isAliMaMaAD==="true".
 function isAdItem(node, key, depth){
   if(depth>8 || node===null || node===undefined) return false;
   if(typeof node==="string"){
@@ -43,7 +46,8 @@ function isAdItem(node, key, depth){
       const v=node[k];
       if(/^(bizType|cardType|cardEnum|adType|advertType|promotionType)$/i.test(k) &&
          typeof v==="string" && /^(ad|ads|mamaAD|advert|advertisement)$/i.test(v.trim())) return true;
-      if(/^(isAd|isAdvert|adFlag|isPromotion|promoted|isAdItem)$/i.test(k) && truthy(v)) return true;
+      if(/^(isAd|isAdvert|adFlag|isPromotion|promoted|isAdItem|isAliMaMaAD)$/i.test(k) && truthy(v)) return true;
+      if(/^bizType$/i.test(k) && typeof v==="string" && v.trim().toLowerCase()==="homepage") return true;
       if(/^(adInfo|advertInfo|adData|promotionInfo)$/i.test(k) && v && typeof v==="object" && Object.keys(v).length) return true;
       if(LISTKEY.test(k)) continue;
       if(isAdItem(v,k,depth+1)) return true;
@@ -81,6 +85,19 @@ function clean(node){
 let body=$response.body;
 try{
   const obj=JSON.parse(body);
+  const url=($request&&$request.url)||"";
+  if(url.includes("idlehome.home.nextfresh") && obj.data){
+    delete obj.data.widgetReturnDO;
+    delete obj.data.bannerReturnDO;
+    if(Array.isArray(obj.data.sections)){
+      const EXCL=["fish_home_yunying_card_d3","idlefish_seafood_market","fish_home_chat_room"];
+      obj.data.sections=obj.data.sections.filter(sec=>!(sec&&sec.data&&(sec.data.bizType==="AD"||sec.data.bizType==="homepage")));
+      obj.data.sections=obj.data.sections.filter(sec=>!(sec&&sec.template&&EXCL.includes(sec.template.name)));
+      // whitelist only when feed sections actually carry cardTypeValue
+      if(obj.data.sections.some(sec=>sec&&sec.data&&"cardTypeValue" in sec.data))
+        obj.data.sections=obj.data.sections.filter(sec=>sec&&sec.data&&sec.data.cardTypeValue==="Item");
+    }
+  }
   clean(obj);
   body=JSON.stringify(obj);
 }catch(e){}
