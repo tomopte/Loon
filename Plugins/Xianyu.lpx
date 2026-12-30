@@ -4,7 +4,7 @@
 #!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/xianyu.png
 #!homepage=https://github.com/tomopte
 #!raw-url=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/Xianyu.lpx
-#!date=2026-12-31 00:46:17
+#!date=2026-12-31 00:52:40
 
 [Argument]
 xianyu_enable = switch,true,false,tag=闲鱼-去广告开关
@@ -16,6 +16,8 @@ AND,((DOMAIN,acs.m.goofish.com),(PROTOCOL,QUIC)),REJECT
 AND,((DOMAIN,g-acs.m.goofish.com),(PROTOCOL,QUIC)),REJECT
 AND,((DOMAIN-SUFFIX,goofish.com),(PROTOCOL,QUIC)),REJECT
 AND,((DOMAIN,acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,guide-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,rhdc-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT
 AND,((DOMAIN,guide-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT
 DOMAIN-KEYWORD,iyes.youku.com,REJECT
 # Live Photo 配对视频专用域名（详情轮播自动播打断音乐；脚本已剥图片 URL 的 ~livephoto~ 标记，这里兜底已缓存的详情数据。Rule 段不受开关控制）
@@ -51,8 +53,8 @@ request if ${xianyu_enable} == true && ${url} ~= /^https:\/\/acs\.m\.taobao\.com
 request if ${xianyu_enable} == true && ${url} ~= /^https:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.taobao\.wireless\.home\.splash\.awesome\.get/i then reject_dict(200)
 
 [Script]
-# > 闲鱼首页/详情脚本（自托管 xianyu.js，删营销卡片/图标行 + 带「广告」标签的推荐商品 bizType=ad，保留正常商品；xianyu_no_live 开时剥 Live Photo 字段/配对视频，详情轮播只剩静态图）
-response if ${xianyu_enable} == true && ${url} ~= /^https?:\/\/(?:acs|g-acs)\.m\.(?:goofish|taobao)\.com\/gw\/(?:mtop\.taobao\.idle|mtop\.idle\.|com\.taobao\.idle)/i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/xianyu.js?v=202612310046", {${xianyu_no_live}}) with tag="xianyu_home", timeout=10, requires_body=true
+# > 闲鱼脚本（自托管 xianyu.js）：覆盖 acs/g-acs/guide-acs/rhdc-acs 全部 mtop 接口（搜索/列表/推荐/预加载/详情，live 标记在进详情前就剥掉）；去广告 clean 只作用于 idle 接口，非 idle 响应无 live 标记时原样透传，不影响淘宝
+response if ${xianyu_enable} == true && ${url} ~= /^https?:\/\/(?:acs|g-acs|guide-acs|rhdc-acs)\.m\.(?:goofish|taobao)\.com\/gw\/(?:mtop\.|com\.taobao\.idle)/i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/xianyu.js?v=202612310052", {${xianyu_no_live}}) with tag="xianyu_home", timeout=10, requires_body=true
 
 [MITM]
-hostname = acs.m.goofish.com, g-acs.m.goofish.com, acs.m.taobao.com, g-acs.m.taobao.com, guide-acs.m.taobao.com
+hostname = acs.m.goofish.com, g-acs.m.goofish.com, acs.m.taobao.com, g-acs.m.taobao.com, guide-acs.m.taobao.com, rhdc-acs.m.taobao.com
