@@ -7,11 +7,39 @@
 function noLiveEnabled(){
   try{
     if(typeof $argument==="undefined"||$argument===null) return true;
-    const v=Array.isArray($argument)?$argument[0]:
-      (typeof $argument==="object"?$argument.xianyu_no_live:$argument);
+    // Loon passes {${xianyu_no_live}} as a JSON string keyed by argument
+    // name: '{"xianyu_no_live":true}' (same shape wyy.js JSON.parse()s).
+    // The old regex tested that whole string against ^true$ and returned
+    // false, so stripLive never ran (2026-12-31). Unwrap JSON/object/
+    // array/kv forms before judging; unknown/empty defaults on.
+    let v=$argument;
+    for(let i=0;i<5;i++){
+      if(Array.isArray(v)){ if(!v.length) return true; v=v[0]; continue; }
+      if(v&&typeof v==="object"){
+        if("xianyu_no_live" in v){ v=v.xianyu_no_live; continue; }
+        const ks=Object.keys(v);
+        if(!ks.length) return true;
+        v=v[ks[0]]; continue;
+      }
+      if(typeof v==="string"){
+        const t=v.trim();
+        if(!t) return true;
+        if(t[0]==="{"||t[0]==="["){
+          try{ v=JSON.parse(t); continue; }catch(e){}
+        }
+        const m=t.match(/xianyu_no_live\s*[:=]\s*"?([^",&}\]]+)/i);
+        if(m){ v=m[1]; continue; }
+        v=t.replace(/^\[|\]$/g,"").replace(/^["']|["']$/g,"");
+      }
+      break;
+    }
     if(v===undefined||v===null||v==="") return true;
     if(typeof v==="boolean") return v;
-    return /^(true|1|yes|on)$/i.test(String(v).trim().replace(/^\[|\]$/g,""));
+    if(typeof v==="number") return v!==0;
+    const s=String(v).trim().toLowerCase();
+    if(/^(false|0|no|off)$/.test(s)) return false;
+    if(/^(true|1|yes|on)$/.test(s)) return true;
+    return true;
   }catch(e){ return true; }
 }
 const LIVEKEY=/live_?photo|live_?pic|live_?image|live_?img|motion_?photo|dynamic_?photo|live_?video/i;
