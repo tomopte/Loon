@@ -4,7 +4,7 @@
 #!icon=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/image.png
 #!homepage=https://github.com/tomopte
 #!raw-url=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/LokiAdsLite.lpx
-#!date=2026-12-30 14:46:01
+#!date=2026-12-30 14:52:24
 
 # ============================================================
 # LokiAds Lite 自改指南（改之前先看这里）
@@ -216,6 +216,11 @@ IP-CIDR, 47.110.187.87/32, REJECT, no-resolve
 AND, ((DOMAIN-KEYWORD, adash), (DOMAIN-SUFFIX, ut.taobao.com)), REJECT
 IP-CIDR, 122.229.8.47/32, REJECT, no-resolve
 IP-CIDR, 122.229.29.89/32, REJECT, no-resolve
+
+# > 闲鱼 QUIC/HTTPDNS 拦截（fmz200/Thelongdark 同款：QUIC 走 UDP 绕 MITM、amdc HTTPDNS 直连 IP，首页 nextfresh 请求在日志里根本不出现，脚本跑不上；强制回落 TCP 走 MITM。Rule 段不受 xianyu_enable 控制）
+AND,((DOMAIN,acs.m.goofish.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,g-acs.m.goofish.com),(PROTOCOL,QUIC)),REJECT
+AND,((URL-REGEX,"^http://.+/amdc/mobileDispatch"),(USER-AGENT,"%E9%97%B2%E9%B1%BC*")),REJECT
 
 # > 大麦 QUIC/非HTTPS拦截（强制回落TCP走MITM）
 AND,((DOMAIN,acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
@@ -1591,7 +1596,7 @@ response if ${ithome_enable} == true && ${url} ~= /^https?:\/\/napi\.ithome\.com
 response if ${ithome_enable} == true && ${url} ~= /^https?:\/\/m\.ithome\.com\//i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/ithome-inject.js") with tag="IT之家m站注入", timeout=10, requires_body=true
 
 # > 闲鱼首页脚本（自托管 xianyu.js，删营销卡片/图标行 + 带「广告」标签的推荐商品 bizType=ad，保留正常商品）
-response if ${xianyu_enable} == true && ${url} ~= /^https?:\/\/(?:acs|g-acs)\.m\.goofish\.com\/gw\/(?:mtop\.taobao\.idle|mtop\.idle\.|com\.taobao\.idle)/i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/xianyu.js?v=202612301446") with tag="xianyu_home", timeout=10, requires_body=true
+response if ${xianyu_enable} == true && ${url} ~= /^https?:\/\/(?:acs|g-acs)\.m\.(?:goofish|taobao)\.com\/gw\/(?:mtop\.taobao\.idle|mtop\.idle\.|com\.taobao\.idle)/i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/xianyu.js?v=202612301452") with tag="xianyu_home", timeout=10, requires_body=true
 
 
 # > 网页去广告 WebPage 脚本（RuCu6 原插件合并，只留常用部分，开关 webpage_enable，脚本自托管 webpage_*.js）
