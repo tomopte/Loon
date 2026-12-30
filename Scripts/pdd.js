@@ -165,11 +165,15 @@
         // (a) 底栏：只删「多多视频」，其余（含中间领券/皮肤/角标）原样保留 (Mark 定制)
         for (const tabKey of ["bottom_tabs", "buffer_bottom_tabs"]) {
           if (Array.isArray(res[tabKey])) {
+            const keepPages = new Set(["index.html", "personal.html", "chat_list.html", "classification.html"]);
             const nextTabs = res[tabKey].filter((t) => {
               if (!t) return false;
-              const name = String(t.title || t.name || t.text || t.tab_name || "");
-              const link = cleanLinkPage(t.link || t.url || "");
-              return !(name.includes("多多视频") || /video|live_tab|short_video/.test(link));
+              const blob = JSON.stringify(t);
+              if (blob.includes("多多视频")) return false;
+              const page = cleanLinkPage(t.link || t.url || "").split("/").pop();
+              if (keepPages.has(page)) return true;
+              if (/领券|点我|元旦|红包|补贴/.test(blob)) return true;
+              return !/video|live|short|drama|feed/.test(blob.toLowerCase());
             });
             if (nextTabs.length >= 2 && nextTabs.length !== res[tabKey].length) {
               res[tabKey] = nextTabs;
