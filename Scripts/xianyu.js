@@ -1,4 +1,60 @@
 // Xianyu home cleanup: remove marketing cards + feed items labelled 广告 (bizType=ad/mamaAD/ad tag), keep 猜你喜欢 section/items + normal products
+// No-live (xianyu_no_live, default on): strip Live Photo markers/video from media
+// objects so detail carousel shows the still image instead of autoplaying the
+// paired video (which grabs a non-mixing audio session and kills background
+// music; Xianyu has no setting for it, 2026-12-31). Normal product videos
+// (videoUrl with no live marker) are untouched.
+function noLiveEnabled(){
+  try{
+    if(typeof $argument==="undefined"||$argument===null) return true;
+    const v=Array.isArray($argument)?$argument[0]:
+      (typeof $argument==="object"?$argument.xianyu_no_live:$argument);
+    if(v===undefined||v===null||v==="") return true;
+    if(typeof v==="boolean") return v;
+    return /^(true|1|yes|on)$/i.test(String(v).trim().replace(/^\[|\]$/g,""));
+  }catch(e){ return true; }
+}
+const LIVEKEY=/live_?photo|live_?pic|live_?image|live_?img|motion_?photo|dynamic_?photo|live_?video/i;
+const LIVEFLAG=/^(is|has|support|enable|can|allow)/i;
+const TYPEKEY=/^(type|mediaType|picType|imageType|resourceType|contentType|media_type)$/i;
+const LIVETYPE=/^(live|live_?photo|livephoto|motion_?photo|dynamic_?photo|live_?pic)$/i;
+const VIDEOKEY=/^(videoUrl|videoURL|video_url|playUrl|playURL|play_url|mp4Url|movUrl|video|videoInfo|videoId|video_id)$/i;
+const IMGKEY=/^(picUrl|imageUrl|imgUrl|url|pic|image|cover|coverUrl|thumbnail|thumbUrl)$/i;
+function falsify(v){
+  if(typeof v==="boolean") return false;
+  if(typeof v==="number") return 0;
+  if(typeof v==="string" && /^(true|1|yes)$/i.test(v.trim())) return "false";
+  return v;
+}
+function stripLive(node){
+  if(Array.isArray(node)){ for(const it of node) stripLive(it); return node; }
+  if(!node||typeof node!=="object") return node;
+  const keys=Object.keys(node);
+  let live=false;
+  for(const k of keys){
+    if(LIVEKEY.test(k)) live=true;
+    if(TYPEKEY.test(k)&&typeof node[k]==="string"&&LIVETYPE.test(node[k].trim())) live=true;
+    if(/^live$/i.test(k)&&truthy(node[k])&&keys.some(x=>IMGKEY.test(x))) live=true;
+  }
+  for(const k of keys){
+    const v=node[k];
+    if(LIVEKEY.test(k)){
+      if(LIVEFLAG.test(k)&&(typeof v==="boolean"||typeof v==="number"||typeof v==="string")) node[k]=falsify(v);
+      else delete node[k];
+      continue;
+    }
+    if(TYPEKEY.test(k)&&typeof v==="string"&&LIVETYPE.test(v.trim())){ node[k]="image"; continue; }
+    if(live&&VIDEOKEY.test(k)){ delete node[k]; continue; }
+    if(live&&/^live$/i.test(k)){ node[k]=falsify(v); continue; }
+    if(live&&/auto_?play/i.test(k)){ node[k]=falsify(v); continue; }
+    if(typeof v==="string"&&/live/i.test(v)&&/^\s*[\[{]/.test(v)){
+      try{ const p=JSON.parse(v); stripLive(p); node[k]=JSON.stringify(p); }catch(e){}
+      continue;
+    }
+    stripLive(v);
+  }
+  return node;
+}
 const BAD = ["闲鱼币","神奇鱼塘","闲鱼游戏","现金签到","闲鱼个人财报","超强擦亮","托管无忧卖","闲鱼小法庭","闲鱼公约","每日赚币","签到领红包","1分钱领好礼","兑10元现金","借钱","闲鱼回收","猜你想卖","免费上门","竞拍价更高","预估赚","含补贴"];
 // 猜你喜欢 section markers: never delete the section wholesale (nested ad/marketing inside still cleaned)
 const GUESS = ["猜你喜欢","fish_home_guess","idlefish_guess","guess_you_like","guessYouLike","guessYouLove"];
@@ -116,6 +172,7 @@ try{
     }
   }
   clean(obj);
+  if(noLiveEnabled()) stripLive(obj);
   body=JSON.stringify(obj);
 }catch(e){}
 $done({body});
