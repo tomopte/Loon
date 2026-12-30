@@ -16,8 +16,12 @@
 
 const EMPTY_RPID = ["1000019", "1370126", "1420002", "1370286", "1430064"];
 const TARGET_GROUPS = [111353, 111435, 111357, 111442, 10673];
+// 首页白名单（杏九原脚本）：签名组出现>=2 判定首页，只保留这些组，
+// 黑框占位/领券横幅等未知组一律删（黑名单漏删的根因）
+const HOME_KEEP_GROUPS = [10277, 10691, 111358, 111411, 111352, 111406, 111407, 111365, 111448];
+const HOME_SIGNATURE = [10277, 10691, 111358, 111352, 111411, 111406, 111407];
 const MY_PAGE_GROUPS = [111402, 111403, 111404];
-const TARGET_NAMES = /无行程机票直销卡片|发现目的地|本地服务标题|新人券包/;
+const TARGET_NAMES = /无行程机票直销卡片|发现目的地|本地服务标题|新人券包|优惠券待领取|最高优惠/;
 
 const req = $request || {};
 const res = $response || {};
@@ -144,13 +148,27 @@ if (!(body instanceof Uint8Array) || body.length === 0 || body.length > 300000) 
 
   // 首页：field1 -> field2 列表 -> field5 section，删广告 section
   function cleanSectionList(bytes, stats) {
-    const kept = [];
+    const items = [];
+    let signature = 0;
     for (const f of parseFields(bytes)) {
-      if (f.fieldNo === 5 && f.wireType === 2 && sectionIsAd(payloadOf(bytes, f))) {
-        stats.removed++;
-        continue;
+      const isSection = f.fieldNo === 5 && f.wireType === 2;
+      const info = isSection ? sectionInfo(payloadOf(bytes, f)) : null;
+      if (info && HOME_SIGNATURE.indexOf(info.groupId) >= 0) signature++;
+      items.push({ f, info, isSection });
+    }
+    const isHome = signature >= 2;
+    const kept = [];
+    for (const item of items) {
+      if (item.isSection && item.info) {
+        const remove = isHome
+          ? HOME_KEEP_GROUPS.indexOf(item.info.groupId) < 0 || item.info.advert
+          : sectionIsAd(payloadOf(bytes, item.f));
+        if (remove) {
+          stats.removed++;
+          continue;
+        }
       }
-      kept.push(bytes.subarray(f.start, f.end));
+      kept.push(bytes.subarray(item.f.start, item.f.end));
     }
     return concat(kept);
   }
