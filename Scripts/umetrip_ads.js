@@ -205,7 +205,7 @@ if (!(body instanceof Uint8Array) || body.length === 0 || body.length > 300000) 
     return (
       text.indexOf("会员卡片") >= 0 ||
       (text.indexOf("我的页") >= 0 && text.indexOf("腰部") >= 0) ||
-      /advert|polite|优惠券|领券|福利活动|积分商城|活动专区/i.test(text)
+      /advert|polite|operation\/activity|优惠券|领券|福利|积分商城|活动专区|轮播|腰部|会员权益|权益中心/i.test(text)
     );
   }
   function cleanMyPageList(bytes, stats) {
@@ -230,7 +230,7 @@ if (!(body instanceof Uint8Array) || body.length === 0 || body.length > 300000) 
         continue;
       }
       const payload = payloadOf(bytes, f);
-      if (payload.length > 80 && sectionIsAd(payload)) {
+      if (payload.length > 80 && (sectionIsAd(payload) || moduleIsAd(payload))) {
         removed++;
         continue;
       }
@@ -284,11 +284,11 @@ if (!(body instanceof Uint8Array) || body.length === 0 || body.length > 300000) 
               rpid === "1100001"
                 ? cleanNested(payload, 1, 11, cleanMyPageList, stats)
                 : cleanNested(payload, 1, 2, cleanSectionList, stats);
-            if (stats.removed === 0 && rpid !== "1100001") {
-              const result = deepClean(payload, 4);
+            if (rpid === "1100001" || stats.removed === 0) {
+              const result = deepClean(newPayload, 4);
               if (result[1] > 0) {
                 newPayload = result[0];
-                stats.removed = result[1];
+                stats.removed += result[1];
               }
             }
             if (stats.removed > 0) {
