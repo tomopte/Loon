@@ -49,6 +49,12 @@ const TYPEKEY=/^(type|mediaType|picType|imageType|resourceType|contentType|media
 const LIVETYPE=/^(live|live_?photo|livephoto|motion_?photo|dynamic_?photo|live_?pic)$/i;
 const VIDEOKEY=/^(videoUrl|videoURL|video_url|playUrl|playURL|play_url|mp4Url|movUrl|video|videoInfo|videoPlayInfo|playInfo|videoId|video_id|liveVideoUrl|motionUrl)$/i;
 const IMGKEY=/^(picUrl|imageUrl|imgUrl|url|pic|image|cover|coverUrl|thumbnail|thumbUrl)$/i;
+// imageInfos[].extraInfo short flags (isH/isT/...): exact meaning not in
+// public docs (searched 2026-12-31); suspected live/heic markers the
+// carousel uses to build the player even after ~livephoto~ is stripped
+// from the still URL. Falsified + treated as live for sibling-video
+// removal; xianyu_no_live switch rolls this back if images break.
+const EXTRAFLAG=/^(isH|isT|isL|isLive|hasLive|isMotion|isDynamic|isVideo|hasVideo)$/i;
 function falsify(v){
   if(typeof v==="boolean") return false;
   if(typeof v==="number") return 0;
@@ -70,6 +76,8 @@ function stripLive(node){
     if(TYPEKEY.test(k)&&typeof node[k]==="string"&&LIVETYPE.test(node[k].trim())) live=true;
     if(/^live$/i.test(k)&&truthy(node[k])&&keys.some(x=>IMGKEY.test(x))) live=true;
     if(typeof node[k]==="string"&&(LIVEMARK.test(node[k])||/livephoto\.cloudvideocdn/i.test(node[k]))) live=true;
+    if(/^extraInfo$/i.test(k)&&node[k]&&typeof node[k]==="object"&&
+       Object.keys(node[k]).some(x=>EXTRAFLAG.test(x)&&truthy(node[k][x]))) live=true;
   }
   let childLive=false;
   for(const k of keys){
@@ -87,6 +95,15 @@ function stripLive(node){
     // gw.alicdn.com URL, log 2026-12-31) and derives the paired mp4 on
     // livephoto.cloudvideocdn.taobao.com from it; no live* field exists.
     // Removing the marker serves the same still (CDN 200 verified).
+    if(/^extraInfo$/i.test(k)&&v&&typeof v==="object"&&!Array.isArray(v)){
+      for(const x of Object.keys(v)){
+        if(EXTRAFLAG.test(x)) v[x]=falsify(v[x]);
+        else if(LIVEKEY.test(x)) delete v[x];
+        else if(typeof v[x]==="string"&&LIVEMARK.test(v[x])) v[x]=v[x].replace(/(?:~|%7e)livephoto(?:~|%7e)/gi,"");
+      }
+      if(stripLive(v)) childLive=true;
+      continue;
+    }
     if(typeof v==="string"&&/livephoto\.cloudvideocdn/i.test(v)){ delete node[k]; continue; }
     if(typeof v==="string"&&LIVEMARK.test(v)){ node[k]=v.replace(/(?:~|%7e)livephoto(?:~|%7e)/gi,""); continue; }
     if(typeof v==="string"&&/live/i.test(v)&&/^\s*[\[{]/.test(v)){
@@ -206,7 +223,7 @@ try{
   // never card-cleaned; non-idle responses without any live marker are
   // passed through byte-identical.
   const isIdle=/idle/i.test(url)||/goofish\.com/i.test(url);
-  if(isIdle||/live/i.test(body)){
+  if(isIdle||/live|imageInfos|extraInfo/i.test(body)){
   const obj=JSON.parse(body);
   if(url.includes("idlehome.home.nextfresh") && obj.data){
     delete obj.data.widgetReturnDO;
