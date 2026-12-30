@@ -4,7 +4,7 @@
 #!icon=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/image.png
 #!homepage=https://github.com/tomopte
 #!raw-url=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/LokiAdsLite.lpx
-#!date=2026-12-30 12:03:38
+#!date=2026-12-30 12:12:52
 
 [Argument]
 sdk_enable = switch,true,false,tag=通用广告SDK-去广告开关
