@@ -1,8 +1,20 @@
-// Xianyu home cleanup: remove marketing cards + feed items labelled 广告 (bizType=ad/mamaAD/ad tag), keep normal products
+// Xianyu home cleanup: remove marketing cards + feed items labelled 广告 (bizType=ad/mamaAD/ad tag), keep 猜你喜欢 section/items + normal products
 const BAD = ["闲鱼币","神奇鱼塘","闲鱼游戏","现金签到","闲鱼个人财报","超强擦亮","托管无忧卖","闲鱼小法庭","闲鱼公约","每日赚币","签到领红包","1分钱领好礼","兑10元现金","借钱","闲鱼回收","猜你想卖","免费上门","竞拍价更高","预估赚","含补贴"];
-const KEEP = ["猜你喜欢","idlefish_home_new_commodity_card","idlefish_home_new_content_card"];
+// 猜你喜欢 section markers: never delete the section wholesale (nested ad/marketing inside still cleaned)
+const GUESS = ["猜你喜欢","fish_home_guess","idlefish_guess","guess_you_like","guessYouLike","guessYouLove"];
+const KEEP = GUESS.concat(["idlefish_home_new_commodity_card","idlefish_home_new_content_card"]);
 function str(obj){ try{ return JSON.stringify(obj)||""; }catch(e){ return ""; } }
 function has(obj, words){ const s=str(obj); return words.some(w=>s.includes(w)); }
+// 猜你喜欢 section itself (exact title / guess template), not any nested item mentioning it
+function isGuess(node, depth){
+  if(!node || typeof node!=="object" || Array.isArray(node) || (depth||0)>2) return false;
+  for(const k of ["title","text","sectionTitle","name","sectionType","bizCode","cardType","templateName"]){
+    const v=node[k];
+    if(typeof v==="string" && (v.trim()==="猜你喜欢" || /guess/i.test(v))) return true;
+  }
+  if(node.template && typeof node.template.name==="string" && /guess/i.test(node.template.name)) return true;
+  return isGuess(node.data,(depth||0)+1) || isGuess(node.item,(depth||0)+1);
+}
 const STRUCT = /^(template|name|sectionType|cardType|bizCode|clickParam|args|id|type|key|render|style|version)$/i;
 function meaningful(node){
   if(typeof node==="string") return node.trim().length>=2;
@@ -27,8 +39,9 @@ const LISTKEY = /^(items|itemList|list|sections|feedsList|resultList|cards|child
 const TAGKEY = /tag|label|badge|corner|mark/i;
 function truthy(v){ return v===true || v===1 || v==="1" || v==="true" || v==="yes"; }
 // ishowshu/goofish.js (via fmz200 XianYu.lpx): home feed ad sections carry
-// data.bizType==="AD" (or "homepage"); normal items data.cardTypeValue==="Item";
-// search ads exContent.isAliMaMaAD==="true".
+// data.bizType==="AD"; search ads exContent.isAliMaMaAD==="true".
+// NOTE: bizType==="homepage" / cardTypeValue!=="Item" must NOT be deleted:
+// 猜你喜欢 header/items carry those (whitelist deleted 猜你喜欢, 2026-12-30).
 function isAdItem(node, key, depth){
   if(depth>8 || node===null || node===undefined) return false;
   if(typeof node==="string"){
@@ -47,7 +60,6 @@ function isAdItem(node, key, depth){
       if(/^(bizType|cardType|cardEnum|adType|advertType|promotionType)$/i.test(k) &&
          typeof v==="string" && /^(ad|ads|mamaAD|advert|advertisement)$/i.test(v.trim())) return true;
       if(/^(isAd|isAdvert|adFlag|isPromotion|promoted|isAdItem|isAliMaMaAD)$/i.test(k) && truthy(v)) return true;
-      if(/^bizType$/i.test(k) && typeof v==="string" && v.trim().toLowerCase()==="homepage") return true;
       if(/^(adInfo|advertInfo|adData|promotionInfo)$/i.test(k) && v && typeof v==="object" && Object.keys(v).length) return true;
       if(LISTKEY.test(k)) continue;
       if(isAdItem(v,k,depth+1)) return true;
@@ -59,10 +71,11 @@ function clean(node){
   if(Array.isArray(node)){
     const out=[];
     for(const item of node){
-      if(isAdItem(item,null,0)) continue; // check before cleaning strips the marker
+      const guessSec=isGuess(item); // 猜你喜欢 section: keep shell, clean nested ad/marketing only
+      if(!guessSec && isAdItem(item,null,0)) continue; // check before cleaning strips the marker
       const cleaned=clean(item);
       if(cleaned===undefined) continue;
-      if(isAdItem(cleaned,null,0)) continue; // 广告-labelled feed item
+      if(!guessSec && isAdItem(cleaned,null,0)) continue; // 广告-labelled feed item
       if(has(cleaned,BAD) && !has(cleaned,KEEP)) continue;
       if(cleaned && typeof cleaned==="object" && !has(cleaned,KEEP) && !meaningful(cleaned)) continue; // empty shell left after stripping
       out.push(cleaned);
@@ -73,7 +86,7 @@ function clean(node){
     for(const k of Object.keys(node)){
       if(/coin|signIn|checkIn|fishpond|gameCenter|annualReport/i.test(k) && !/commodity|guess/i.test(k)){ delete node[k]; continue; }
       const child=node[k];
-      if(isCard(child) && isAdItem(child,k,0) && !LISTKEY.test(k)){ delete node[k]; continue; }
+      if(isCard(child) && !isGuess(child) && isAdItem(child,k,0) && !LISTKEY.test(k)){ delete node[k]; continue; }
       if(isCard(child) && has(child,BAD) && !has(child,KEEP) && str(child).length<6000){ delete node[k]; continue; }
       node[k]=clean(child);
       if(node[k]===undefined) delete node[k];
@@ -91,11 +104,15 @@ try{
     delete obj.data.bannerReturnDO;
     if(Array.isArray(obj.data.sections)){
       const EXCL=["fish_home_yunying_card_d3","idlefish_seafood_market","fish_home_chat_room"];
-      obj.data.sections=obj.data.sections.filter(sec=>!(sec&&sec.data&&(sec.data.bizType==="AD"||sec.data.bizType==="homepage")));
-      obj.data.sections=obj.data.sections.filter(sec=>!(sec&&sec.template&&EXCL.includes(sec.template.name)));
-      // whitelist only when feed sections actually carry cardTypeValue
-      if(obj.data.sections.some(sec=>sec&&sec.data&&"cardTypeValue" in sec.data))
-        obj.data.sections=obj.data.sections.filter(sec=>sec&&sec.data&&sec.data.cardTypeValue==="Item");
+      // blacklist only (no cardTypeValue/bizType=homepage whitelist: that deleted 猜你喜欢)
+      obj.data.sections=obj.data.sections.filter(sec=>{
+        if(!sec || isGuess(sec)) return true;
+        if(sec.data && sec.data.bizType==="AD") return false;
+        if(sec.template && EXCL.includes(sec.template.name)) return false;
+        const ctv=sec.data && sec.data.cardTypeValue;
+        if(typeof ctv==="string" && /^(ad|ads|mamaAD|banner|marketing|promotion)$/i.test(ctv.trim())) return false;
+        return true;
+      });
     }
   }
   clean(obj);
