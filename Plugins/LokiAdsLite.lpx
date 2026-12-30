@@ -4,7 +4,7 @@
 #!icon=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/image.png
 #!homepage=https://github.com/tomopte
 #!raw-url=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/LokiAdsLite.lpx
-#!date=2026-12-30 12:13:52
+#!date=2026-12-30 12:15:02
 
 [Argument]
 sdk_enable = switch,true,false,tag=通用广告SDK-去广告开关
@@ -96,7 +96,6 @@ AND, ((URL-REGEX, "^http:\/\/\[[0-9a-fA-F:]+\]\/d(\d)?\?"), (USER-AGENT, "*com.x
 AND, ((DOMAIN, api.pinduoduo.com), (PROTOCOL, QUIC)), REJECT
 AND, ((DOMAIN-SUFFIX, chat.bilibili.com), (OR, ((DOMAIN-KEYWORD, stun), (DOMAIN-KEYWORD, tracker), (DOMAIN-KEYWORD, p2p)))), REJECT
 AND, ((OR, ((IP-ASN, 714, no-resolve), (IP-ASN, 6185, no-resolve))), (PROTOCOL, QUIC)), REJECT-DROP
-DOMAIN, ad.12306.cn, REJECT
 DOMAIN-SUFFIX, erebor.douban.com, REJECT
 DOMAIN-SUFFIX, ad.doubanio.com, REJECT
 USER-AGENT, "httpdns*", REJECT
@@ -686,7 +685,6 @@ request if ${google_redirect_enable} == true && ${url} ~= /^https?:\/\/(ditu|map
 
 
 # > 铁路12306（提取自原插件，开关 rail12306_enable）
-response if ${rail12306_enable} == true && ${url} ~= /^https:\/\/ad\.12306\.cn\/ad\/ser\/getAdList$/i then response.json.delete(["materialsList", "advertParam"])
 
 # > HTTPDNS拦截（提取自原插件，开关 httpdns_enable）
 request if ${httpdns_enable} == true && ${url} ~= /^https?:\/\/[^\/]*httpdns[^\/]*([\/\?#]|$)/ then reject(404)
@@ -1481,6 +1479,8 @@ request if ${douban_enable} == true && ${url} ~= /^https?:\/\/frodo\.douban\.com
 request if ${douban_enable} == true && ${url} ~= /^https?:\/\/erebor\.douban\.com\/count\/\?ad=/i then reject(404)
 
 [Script]
+# > 铁路12306开屏（开关 rail12306_enable）
+request if ${rail12306_enable} == true && ${url} ~= /^https?:\/\/ad\.12306\.cn\/ad\/ser\/getAdList/i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/rail12306.js") with tag="12306开屏", timeout=10, requires_body=true
 response if ${netease_enable} == true && ${url} ~= /^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/x?e?api\/(batch|v\d\/resource\/comment\/floor\/get)/i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/wyy.js") with tag="ne_mian", timeout=20, requires_body=true, binary_body_mode=true
 response if ${netease_enable} == true && ${url} ~= /^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/x?e?api\/link\/home\/framework\/tab/i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/wyy.js", {${ne_MY}, ${ne_DT}, ${ne_FX}}) with tag="ne_tab", timeout=20, requires_body=true, binary_body_mode=true
 response if ${netease_enable} == true && ${url} ~= /^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/x?e?api\/(homepage\/block\/page|link\/page\/rcmd\/(resource\/show|block\/resource\/multi\/refresh))/i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/wyy.js", {${ne_PRGG}, ${ne_PRRK}, ${ne_PRDRD}, ${ne_PRSCVPT}, ${ne_PRST}, ${ne_PRRR}, ${ne_HMPR}, ${ne_PRMST}, ${ne_PRCN}}) with tag="ne_home", timeout=20, requires_body=true, binary_body_mode=true
