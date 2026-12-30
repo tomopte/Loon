@@ -114,6 +114,17 @@ function stripLive(node){
   }
   if(live||childLive){
     for(const k of Object.keys(node)) if(VIDEOKEY.test(k)) delete node[k];
+    // Public detail samples (2026-12-31): normal imageInfos[] type="0",
+    // extraInfo{isH,isT,raw}="false"; normal videoPlayInfo.type="10000",
+    // render="Basic_Native_video_1". No public live sample, so a live
+    // image's type code is unknown -- but if it is non-"0", stripping only
+    // ~livephoto~ from url leaves the code the app can rebuild the paired
+    // mp4 from (log: stripped still AND marked still both requested).
+    // Normalize image-like live objects back to the normal-image shape.
+    if(live&&("url" in node)&&("extraInfo" in node||"major" in node||"widthSize" in node)){
+      if("type" in node) node.type=(typeof node.type==="number")?0:"0";
+      if(Array.isArray(node.labels)) node.labels=node.labels.filter(x=>!/live/i.test(str(x)));
+    }
   }
   return live||childLive;
 }
@@ -247,5 +258,13 @@ try{
   if(isIdle){ try{ clean(obj); }catch(e){} }
   body=JSON.stringify(obj);
   }
-}catch(e){}
+  // Raw-text marker strip last: covers nested/encoded strings stripLive
+  // cannot see; detection above already ran on the marked body.
+  if(noLiveEnabled()&&/livephoto/i.test(body))
+    body=body.replace(/(?:~|%7e)livephoto(?:~|%7e)/gi,"");
+}catch(e){
+  // JSON.parse failed: still strip markers from the raw body instead of
+  // passing it through marked (online-new items still playing, 2026-12-31).
+  try{ if(noLiveEnabled()) body=body.replace(/(?:~|%7e)livephoto(?:~|%7e)/gi,""); }catch(e2){}
+}
 $done({body});
