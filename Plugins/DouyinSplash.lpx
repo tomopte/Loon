@@ -1,10 +1,10 @@
 #!name=抖音开屏去广告
-#!desc=单独插件：拦抖音开屏广告配置接口（/api/ad/、/aweme/v*/ad/），需 MITM api*-normal-*.amemv.com。注意：MITM 该域名曾影响账号切换（mitm_failed），切换账号失败时关掉本插件。开屏素材已预加载缓存的，清抖音缓存或重装后才消失。
+#!desc=单独插件：拦抖音开屏/运营广告配置接口。注意：大陆版抖音 api*-normal-*.amemv.com 有证书锁定，MITM 大多 mitm_failed（2026-12-30 实测），Rewrite 只能偶尔命中，无法保证拦住新开屏配置；已预加载的开屏素材必须清抖音缓存或重装才消失，清完建议用 Erosion 开屏缓存锁定防再缓存。MITM 该域名曾影响账号切换，切换失败关本插件。
 #!author=@tomopte
 #!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d6/10/1b/d6101b5c-1f52-3623-2514-711a1eec0c87/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-85-220.png/512x512bb.png
 #!homepage=https://github.com/tomopte/Loon
 #!raw-url=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/DouyinSplash.lpx
-#!date=2026-12-30 14:12:21
+#!date=2026-12-30 14:25:42
 
 [Argument]
 douyin_splash_enable = switch,true,false,tag=抖音开屏-去广告开关,desc=关掉只停 Rewrite；Rule 域名拦截需关整个插件
@@ -12,6 +12,7 @@ douyin_splash_enable = switch,true,false,tag=抖音开屏-去广告开关,desc=�
 [Rule]
 # 穿山甲/巨量引擎广告域名（Rule 不受开关控制，关插件才停）
 DOMAIN-KEYWORD, pangolin, REJECT
+DOMAIN-SUFFIX, pangolin-sdk-toutiao.com, REJECT
 DOMAIN-SUFFIX, pangle.cn, REJECT
 DOMAIN-SUFFIX, pangle.io, REJECT
 DOMAIN-SUFFIX, oceanengine.com, REJECT
@@ -25,8 +26,10 @@ DOMAIN-SUFFIX, ctobsnssdk.com, REJECT
 request if ${douyin_splash_enable} == true && ${url} ~= /^https?:\/\/[\w-]+\.(amemv|snssdk)\.com\/(api|motor)\/ad\//i then reject_dict(200)
 # /aweme/v1/ad/、/aweme/v1/ads/ 等
 request if ${douyin_splash_enable} == true && ${url} ~= /^https?:\/\/[\w-]+\.amemv\.com\/aweme\/v\d\/ads?\//i then reject_dict(200)
+# 路径含 splash/launch 的开屏配置（aweme/api/motor 下任意层级）
+request if ${douyin_splash_enable} == true && ${url} ~= /^https?:\/\/[\w-]+\.(amemv|snssdk)\.com\/(aweme|api|motor)\/[^?]*\b(splash|launch_ad|startup_ad)\b/i then reject_dict(200)
 # 运营活动弹窗配置
 request if ${douyin_splash_enable} == true && ${url} ~= /^https?:\/\/[\w-]+\.snssdk\.com\/motor\/operation\/activity\/display\/config\/V2\//i then reject_dict(200)
 
 [MITM]
-hostname = api*-normal-*.amemv.com, aweme.snssdk.com
+hostname = api*-normal-*.amemv.com, aweme.snssdk.com, is.snssdk.com
