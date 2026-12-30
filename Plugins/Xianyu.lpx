@@ -1,13 +1,14 @@
 #!name=闲鱼去广告
-#!desc=闲鱼开屏/首页营销卡/广告商品/签到等过滤（自 LokiAds Lite 拆出，脚本自托管 xianyu.js）
+#!desc=闲鱼开屏/首页营销卡/广告商品/签到等过滤 + 详情页 Live Photo 禁播（自 LokiAds Lite 拆出，脚本自托管 xianyu.js）
 #!author=@tomopte
 #!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/xianyu.png
 #!homepage=https://github.com/tomopte
 #!raw-url=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/Xianyu.lpx
-#!date=2026-12-30 15:22:13
+#!date=2026-12-31 00:32:23
 
 [Argument]
 xianyu_enable = switch,true,false,tag=闲鱼-去广告开关
+xianyu_no_live = switch,true,false,tag=闲鱼-Live Photo禁播,desc=详情页实况照片只显示静态图，不自动播放打断后台音乐；正常商品视频不受影响
 
 [Rule]
 # > 闲鱼 QUIC/HTTPDNS 拦截（fmz200/Thelongdark 同款：QUIC 走 UDP 绕 MITM、amdc HTTPDNS 直连 IP，首页 nextfresh 请求在日志里根本不出现，脚本跑不上；强制回落 TCP 走 MITM。Rule 段不受 xianyu_enable 控制）
@@ -48,8 +49,8 @@ request if ${xianyu_enable} == true && ${url} ~= /^https:\/\/acs\.m\.taobao\.com
 request if ${xianyu_enable} == true && ${url} ~= /^https:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.taobao\.wireless\.home\.splash\.awesome\.get/i then reject_dict(200)
 
 [Script]
-# > 闲鱼首页脚本（自托管 xianyu.js，删营销卡片/图标行 + 带「广告」标签的推荐商品 bizType=ad，保留正常商品）
-response if ${xianyu_enable} == true && ${url} ~= /^https?:\/\/(?:acs|g-acs)\.m\.(?:goofish|taobao)\.com\/gw\/(?:mtop\.taobao\.idle|mtop\.idle\.|com\.taobao\.idle)/i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/xianyu.js?v=202612301518") with tag="xianyu_home", timeout=10, requires_body=true
+# > 闲鱼首页/详情脚本（自托管 xianyu.js，删营销卡片/图标行 + 带「广告」标签的推荐商品 bizType=ad，保留正常商品；xianyu_no_live 开时剥 Live Photo 字段/配对视频，详情轮播只剩静态图）
+response if ${xianyu_enable} == true && ${url} ~= /^https?:\/\/(?:acs|g-acs)\.m\.(?:goofish|taobao)\.com\/gw\/(?:mtop\.taobao\.idle|mtop\.idle\.|com\.taobao\.idle)/i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/xianyu.js?v=202612310032", {${xianyu_no_live}}) with tag="xianyu_home", timeout=10, requires_body=true
 
 [MITM]
 hostname = acs.m.goofish.com, g-acs.m.goofish.com, acs.m.taobao.com, g-acs.m.taobao.com, guide-acs.m.taobao.com
