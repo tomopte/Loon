@@ -4,7 +4,7 @@
 #!icon=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/image.png
 #!homepage=https://github.com/tomopte
 #!raw-url=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/LokiAdsLite.lpx
-#!date=2026-12-30 11:04:50
+#!date=2026-12-30 11:07:09
 
 [Argument]
 sdk_enable = switch,true,false,tag=通用广告SDK-去广告开关
@@ -73,7 +73,7 @@ zhixing_enable = switch,true,false,tag=智行旅行-去广告开关
 chinatel_enable = switch,true,false,tag=中国电信-去广告开关
 chinaunicom_enable = switch,true,false,tag=中国联通-去广告开关
 ccb_enable = switch,true,false,tag=建行生活-去广告开关
-tg_app = select, "tg", "sg", "turrit", "ime", "ng", "lingo", tag=Telegram客户端, desc=指定跳转的客户端
+tg_app = select, "turrit", "tg", "sg", "ime", "ng", "lingo", tag=Telegram客户端, desc=指定跳转的客户端
 
 [Rule]
 # ===== 放行（误杀过的，别再拦）=====
