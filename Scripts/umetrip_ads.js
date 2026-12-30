@@ -194,12 +194,19 @@ if (!(body instanceof Uint8Array) || body.length === 0 || body.length > 300000) 
   }
 
   // 我的页：field1 -> field11 列表 -> field5 record，删会员卡片模块
+  // 空白卡片行：广告素材被拦后模块只剩占位（advert/polite 图片、优惠券/福利入口），
+  // 整条 record 删掉才不留空卡；核心模块（钱包/订单/证件）一律保留
   function moduleIsAd(record) {
     const text = decoder.decode(record);
+    if (/我的钱包|我的余额|全部订单|我的证件|待支付/.test(text)) return false;
     for (const gid of MY_PAGE_GROUPS) {
       if (text.indexOf('"groupId":' + gid) >= 0 || text.indexOf('"groupId": ' + gid) >= 0) return true;
     }
-    return text.indexOf("会员卡片") >= 0 || (text.indexOf("我的页") >= 0 && text.indexOf("腰部") >= 0);
+    return (
+      text.indexOf("会员卡片") >= 0 ||
+      (text.indexOf("我的页") >= 0 && text.indexOf("腰部") >= 0) ||
+      /advert|polite|优惠券|领券|福利活动|积分商城|活动专区/i.test(text)
+    );
   }
   function cleanMyPageList(bytes, stats) {
     const kept = [];
@@ -258,11 +265,12 @@ if (!(body instanceof Uint8Array) || body.length === 0 || body.length > 300000) 
       $done({ body: emptyPayload(body) });
     } else {
       const text = decoder.decode(body);
+      // 只剥首页/我的页整页数据。其他小 rpid（余额/钱包等模块数据）一律放行：
+      // 之前按优惠券文案匹配会误剥模块 section，留下空卡且余额 ¥-- 不加载
       const relevant =
         rpid === "1000002" ||
         rpid === "1100001" ||
-        text.indexOf("ADVERT") >= 0 ||
-        TARGET_NAMES.test(text);
+        (rpid === "" && text.indexOf("ADVERT") >= 0);
       if (!relevant) {
         $done({});
       } else {
