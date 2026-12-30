@@ -4,7 +4,7 @@
 #!icon=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/image.png
 #!homepage=https://github.com/tomopte
 #!raw-url=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/LokiAdsLite.lpx
-#!date=2026-12-30 12:44:37
+#!date=2026-12-30 12:52:45
 
 [Argument]
 sdk_enable = switch,true,false,tag=通用广告SDK-去广告开关
@@ -1165,8 +1165,6 @@ request if ${keli_filter_enable} == true && ${url} ~= /^https:\/\/m\.qianbao\.qq
 request if ${keli_filter_enable} == true && ${url} ~= /^https:\/\/m\.qianbao\.qq\.com\/services\/walletHome\/getGameData\?/i then reject_dict(200)
 request if ${keli_filter_enable} == true && ${url} ~= /^https:\/\/m\.qianbao\.qq\.com\/services\/walletHome\/getFootData\?/i then reject_dict(200)
 request if ${keli_filter_enable} == true && ${url} ~= /^https:\/\/hfapp-service\.qweather\.net\/v2\.0\/app\/ad\/list\?/i then reject_dict(200)
-request if ${keli_filter_enable} == true && ${url} ~= /^http:\/\/home\.umetrip\.com\/gateway\/api\/umetrip\/native/i then reject(404)
-request if ${keli_filter_enable} == true && ${url} ~= /^http:\/\/umerp\.umetrip\.com\/gateway\/api\/umetrip\/native/i then reject(404)
 request if ${keli_filter_enable} == true && ${url} ~= /^https?:\/\/us\.l\.qq\.com\/exapp/i then reject(200)
 request if ${keli_filter_enable} == true && ${url} ~= /^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/init\/startInit$/i then reject(404)
 request if ${keli_filter_enable} == true && ${url} ~= /^https:\/\/dict\.youdao\.com\/course\/tab\/translateTab/i then reject_dict(200)
@@ -1515,8 +1513,8 @@ response if ${pinduoduo_enable} == true && ${url} ~= /^https?:\/\/(?:(?:api\.(?:
 # > 夸克网盘相册备份弹窗脚本（自托管 quark.js）
 response if ${quarkdrive_enable} == true && ${url} ~= /^https?:\/\/open-cms-api\.(?:quark|uc)\.cn\/open-cms/i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/quark.js") with tag="quarkdrive_backup_popup", timeout=10, requires_body=true
 
-# > 航旅纵横Pro领券横幅/开屏/悬浮条脚本（自托管 umetrip_ads.js，按请求头 rpid 拦截：1000002 首页横幅/券、1000019 开屏、1370126 行程页悬浮条、1100001 我的页营销卡片、1420002/1370286/1430064 首页顶部广告黑框）
-request if ${umetrip_enable} == true && ${url} ~= /^https?:\/\/(sns|umehome|activity|umerp|home|bkclient|appmsg)\.umetrip\.com(\.cn)?\/gateway\/api\/umetrip\/native$/i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/umetrip_ads.js") with tag="umetrip_coupon_banner", timeout=10, requires_body=false
+# > 航旅纵横Pro去广告脚本（自托管 umetrip_ads.js，响应层 protobuf 剥离 ADVERT 区块：首页黑框/领券横幅、我的页会员卡片；开屏/顶部广告位 payload 置空。1000002/1100001 是整页数据请求，禁止请求层拦截）
+response if ${umetrip_enable} == true && ${url} ~= /^https?:\/\/(bkclient|umerp|home|umehome|sns|appmsg|activity)\.umetrip\.com(\.cn)?\/gateway\/api\/umetrip\/native(?:\?.*)?$/i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/umetrip_ads.js") with tag="umetrip_ads", timeout=30, requires_body=true, binary_body_mode=true
 
 # > 微店新品礼包弹窗脚本（自托管 weidian.js）
 response if ${weidian_enable} == true && ${url} ~= /^https?:\/\/thor\.weidian\.com\/[^?]*\/(getAppConfig|appConfig|config|dialog|gift|home)[^?]*\//i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/weidian.js") with tag="weidian_gift_popup", timeout=10, requires_body=true
