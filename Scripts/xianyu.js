@@ -27,7 +27,7 @@ function falsify(v){
   return v;
 }
 function stripLive(node){
-  if(Array.isArray(node)){ for(const it of node) stripLive(it); return node; }
+  if(Array.isArray(node)){ for(let i=0;i<node.length;i++){ if(typeof node[i]==="string") node[i]=node[i].replace(/~livephoto~/gi,""); else stripLive(node[i]); } return node; }
   if(!node||typeof node!=="object") return node;
   const keys=Object.keys(node);
   let live=false;
@@ -47,6 +47,11 @@ function stripLive(node){
     if(live&&VIDEOKEY.test(k)){ delete node[k]; continue; }
     if(live&&/^live$/i.test(k)){ node[k]=falsify(v); continue; }
     if(live&&/auto_?play/i.test(k)){ node[k]=falsify(v); continue; }
+    // Xianyu marks live stills in the image filename itself (~livephoto~ in
+    // gw.alicdn.com URL, log 2026-12-31) and derives the paired mp4 on
+    // livephoto.cloudvideocdn.taobao.com from it; no live* field exists.
+    // Removing the marker serves the same still (CDN 200 verified).
+    if(typeof v==="string"&&/~livephoto~/i.test(v)){ node[k]=v.replace(/~livephoto~/gi,""); continue; }
     if(typeof v==="string"&&/live/i.test(v)&&/^\s*[\[{]/.test(v)){
       try{ const p=JSON.parse(v); stripLive(p); node[k]=JSON.stringify(p); }catch(e){}
       continue;
