@@ -4,7 +4,7 @@
 #!icon=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/image.png
 #!homepage=https://github.com/tomopte
 #!raw-url=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/LokiAdsLite.lpx
-#!date=2026-12-30 11:58:33
+#!date=2026-12-30 12:02:23
 
 [Argument]
 sdk_enable = switch,true,false,tag=通用广告SDK-去广告开关
@@ -559,6 +559,11 @@ request if ${netease_enable} == true && ${url} ~= /^https?:\/\/interface\d?\.mus
 response if ${netease_enable} == true && ${url} ~= /^https?:\/\/interface\d?\.music\.163.com\/w?e?api\/search\/default/i then response.body.mock("text", "")
 request if ${netease_enable} == true && ${url} ~= /^https?:\/\/interface\d?\.music\.163\.com\/w?eapi\/(?:activity\/bonus\/playpage\/time\/query|resource-exposure\/|search\/(?:chart\/|rcmd\/keyword\/|specialkeyword\/))/i then reject_dict(200)
 request if ${netease_enable} == true && ${url} ~= /^https:\/\/interface\d\.music\.163\.com\/eapi\/my\/podcast\/tab\/recommend/i then reject_dict(200)
+
+request if ${netease_enable} == true && ${url} ~= /^https?:\/\/interface\d?\.music\.163\.com\/x?e?api\/(?:music-vip-membership\/client\/(?:popup|renew|recall)|vipnewcenter\/app\/(?:popup|resource\/popup)|link\/position\/show\/(?:popup|strategy)|resniche\/(?:tspopup|popup)\/|activity\/.*popup|promotion\/.*popup)/i then reject_dict(200)
+
+request if ${netease_enable} == true && ${url} ~= /^https?:\/\/interface\d?\.music\.163\.com\/x?e?api\/(?:audiobook|dj|voicebook|listenbook)\/.*(?:popup|vip|reward|claim|activity|banner)/i then reject_dict(200)
+request if ${netease_enable} == true && ${url} ~= /^https?:\/\/interface\d?\.music\.163\.com\/x?e?api\/.*(?:audiobook|有声书).*(?:vip|popup|reward)/i then reject_dict(200)
 
 # > 网易大神（提取自原插件，开关 netease_godlike_enable）
 request if ${netease_godlike_enable} == true && ${url} ~= /^https:\/\/god\.gameyw\.netease\.com\/v\d\/ad/i then reject(404)
