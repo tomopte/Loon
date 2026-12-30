@@ -4,7 +4,7 @@
 #!icon=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/image.png
 #!homepage=https://github.com/tomopte
 #!raw-url=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/LokiAdsLite.lpx
-#!date=2026-12-30 15:02:16
+#!date=2026-12-30 15:02:46
 
 # ============================================================
 # LokiAds Lite 自改指南（改之前先看这里）
@@ -61,6 +61,7 @@ quark_enable = switch,true,false,tag=夸克-去广告开关
 quarkdrive_enable = switch,true,false,tag=夸克网盘-相册备份弹窗开关
 hema_enable = switch,true,false,tag=盒马-去广告开关
 telegram_redirect_enable = switch,true,false,tag=Telegram重定向-去广告开关
+tg_app = select, "turrit", "tg", "sg", "ime", "ng", "lingo", tag=Telegram客户端, desc=指定跳转的客户端
 google_redirect_enable = switch,true,false,tag=Google搜索重定向-去广告开关
 rail12306_enable = switch,true,false,tag=铁路12306-去广告开关
 httpdns_enable = switch,true,false,tag=HTTPDNS拦截-去广告开关
@@ -93,7 +94,6 @@ zhixing_enable = switch,true,false,tag=智行旅行-去广告开关
 chinatel_enable = switch,true,false,tag=中国电信-去广告开关
 chinaunicom_enable = switch,true,false,tag=中国联通-去广告开关
 ccb_enable = switch,true,false,tag=建行生活-去广告开关
-tg_app = select, "turrit", "tg", "sg", "ime", "ng", "lingo", tag=Telegram客户端, desc=指定跳转的客户端
 
 # --- 后加的 App 开关 ---
 starbucks_enable = switch,true,false,tag=星巴克-去广告开关
