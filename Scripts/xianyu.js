@@ -42,6 +42,7 @@ function noLiveEnabled(){
     return true;
   }catch(e){ return true; }
 }
+const LIVEMARK=/(?:~|%7e)livephoto(?:~|%7e)/i;
 const LIVEKEY=/live_?photo|live_?pic|live_?image|live_?img|motion_?photo|dynamic_?photo|live_?video/i;
 const LIVEFLAG=/^(is|has|support|enable|can|allow)/i;
 const TYPEKEY=/^(type|mediaType|picType|imageType|resourceType|contentType|media_type)$/i;
@@ -60,7 +61,7 @@ function stripLive(node){
   // the still URL while videoPlayInfo sits on the parent component; the
   // image then shows static but the player still grabs the audio session
   // and kills background music, log 2026-12-31 00:43, no mp4 request).
-  if(Array.isArray(node)){ let any=false; for(let i=0;i<node.length;i++){ if(typeof node[i]==="string"){ if(/~livephoto~/i.test(node[i])) any=true; node[i]=node[i].replace(/~livephoto~/gi,""); } else if(stripLive(node[i])) any=true; } return any; }
+  if(Array.isArray(node)){ let any=false; for(let i=0;i<node.length;i++){ if(typeof node[i]==="string"){ if(LIVEMARK.test(node[i])) any=true; node[i]=node[i].replace(/(?:~|%7e)livephoto(?:~|%7e)/gi,""); } else if(stripLive(node[i])) any=true; } return any; }
   if(!node||typeof node!=="object") return false;
   const keys=Object.keys(node);
   let live=false;
@@ -68,7 +69,7 @@ function stripLive(node){
     if(LIVEKEY.test(k)) live=true;
     if(TYPEKEY.test(k)&&typeof node[k]==="string"&&LIVETYPE.test(node[k].trim())) live=true;
     if(/^live$/i.test(k)&&truthy(node[k])&&keys.some(x=>IMGKEY.test(x))) live=true;
-    if(typeof node[k]==="string"&&/~livephoto~/i.test(node[k])) live=true;
+    if(typeof node[k]==="string"&&(LIVEMARK.test(node[k])||/livephoto\.cloudvideocdn/i.test(node[k]))) live=true;
   }
   let childLive=false;
   for(const k of keys){
@@ -86,7 +87,8 @@ function stripLive(node){
     // gw.alicdn.com URL, log 2026-12-31) and derives the paired mp4 on
     // livephoto.cloudvideocdn.taobao.com from it; no live* field exists.
     // Removing the marker serves the same still (CDN 200 verified).
-    if(typeof v==="string"&&/~livephoto~/i.test(v)){ node[k]=v.replace(/~livephoto~/gi,""); continue; }
+    if(typeof v==="string"&&/livephoto\.cloudvideocdn/i.test(v)){ delete node[k]; continue; }
+    if(typeof v==="string"&&LIVEMARK.test(v)){ node[k]=v.replace(/(?:~|%7e)livephoto(?:~|%7e)/gi,""); continue; }
     if(typeof v==="string"&&/live/i.test(v)&&/^\s*[\[{]/.test(v)){
       try{ const p=JSON.parse(v); if(stripLive(p)) childLive=true; node[k]=JSON.stringify(p); }catch(e){}
       continue;
@@ -196,8 +198,16 @@ function clean(node){
 }
 let body=$response.body;
 try{
-  const obj=JSON.parse(body);
   const url=($request&&$request.url)||"";
+  // Script regex now covers every mtop API on goofish/taobao gateways
+  // (search/list/preload/detail may carry the live marker before the
+  // detail page opens, log 2026-12-31 00:48-00:49). Ad/marketing clean()
+  // stays scoped to idle APIs + goofish host so Taobao app responses are
+  // never card-cleaned; non-idle responses without any live marker are
+  // passed through byte-identical.
+  const isIdle=/idle/i.test(url)||/goofish\.com/i.test(url);
+  if(isIdle||/live/i.test(body)){
+  const obj=JSON.parse(body);
   if(url.includes("idlehome.home.nextfresh") && obj.data){
     delete obj.data.widgetReturnDO;
     delete obj.data.bannerReturnDO;
@@ -214,8 +224,11 @@ try{
       });
     }
   }
-  clean(obj);
-  if(noLiveEnabled()) stripLive(obj);
+  // Strip live first and isolate clean(): a clean() error/timeout on a
+  // large search/list payload must not discard the live stripping.
+  if(noLiveEnabled()){ try{ stripLive(obj); }catch(e){} }
+  if(isIdle){ try{ clean(obj); }catch(e){} }
   body=JSON.stringify(obj);
+  }
 }catch(e){}
 $done({body});
