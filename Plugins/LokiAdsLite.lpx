@@ -1,0 +1,98 @@
+#!name=LokiAds Lite
+#!desc=自写去广告：只针对自用 App（广告 SDK / 开屏 / 追踪域名），每个软件单独开关
+#!author=@tomopte
+#!icon=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/image.png
+#!homepage=https://github.com/tomopte
+#!raw-url=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/LokiAdsLite.lpx
+#!date=2026-12-30 10:40:56
+
+[Argument]
+sdk_enable = switch,true,false,tag=通用广告SDK-去广告开关
+tracking_enable = switch,true,false,tag=追踪SDK-去广告开关
+bilibili_enable = switch,true,false,tag=bilibili-去广告开关
+netease_enable = switch,true,false,tag=网易云音乐-去广告开关
+xiaohongshu_enable = switch,true,false,tag=小红书-去广告开关
+jd_enable = switch,true,false,tag=京东-去广告开关
+meituan_enable = switch,true,false,tag=美团-去广告开关
+pinduoduo_enable = switch,true,false,tag=拼多多-去广告开关
+weibo_enable = switch,true,false,tag=微博-去广告开关
+
+[Rule]
+# ===== 放行（误杀过的，别再拦）=====
+DOMAIN-SUFFIX, log.aliyuncs.com, DIRECT
+DOMAIN-SUFFIX, h-adashx.ut.taobao.com, DIRECT
+DOMAIN-SUFFIX, wgo.mmstat.com, DIRECT
+DOMAIN-SUFFIX, wxa.wxs.qq.com, DIRECT
+DOMAIN, apd-pcdnwxlogin.teg.tencent-cloud.net, DIRECT
+DOMAIN, dns.weixin.qq.com.cn, DIRECT
+
+[Rewrite]
+# > 穿山甲 Pangle（字节）
+request if ${sdk_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*pangolin\-sdk\-toutiao\.com([\/\?#]|$)/ then reject(404)
+request if ${sdk_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*pangle\.io([\/\?#]|$)/ then reject(404)
+request if ${sdk_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*ad\.toutiao\.com([\/\?#]|$)/ then reject(404)
+# > 优量汇 GDT（腾讯）
+request if ${sdk_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*gdt\.qq\.com([\/\?#]|$)/ then reject(404)
+request if ${sdk_enable} == true && ${url} ~= /^https?:\/\/adsmind\.tc\.qq\.com([\/\?#]|$)/ then reject(404)
+# > 快手联盟
+request if ${sdk_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*ad\.ksapisrv\.com([\/\?#]|$)/ then reject(404)
+request if ${sdk_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*ksad\.ksapisrv\.com([\/\?#]|$)/ then reject(404)
+# > 百度联盟 / mobads
+request if ${sdk_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*mobads\.baidu\.com([\/\?#]|$)/ then reject(404)
+request if ${sdk_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*mobads\-logs\.baidu\.com([\/\?#]|$)/ then reject(404)
+request if ${sdk_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*cpro\.baidu\.com([\/\?#]|$)/ then reject(404)
+request if ${sdk_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*pos\.baidu\.com([\/\?#]|$)/ then reject(404)
+# > 阿里妈妈 tanx
+request if ${sdk_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*tanx\.com([\/\?#]|$)/ then reject(404)
+# > Google Ads
+request if ${sdk_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*googleads\.g\.doubleclick\.net([\/\?#]|$)/ then reject(404)
+request if ${sdk_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*pagead2\.googlesyndication\.com([\/\?#]|$)/ then reject(404)
+request if ${sdk_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*adservice\.google\.com([\/\?#]|$)/ then reject(404)
+# > Unity Ads / AppLovin / Mintegral / Chartboost / Vungle / ironSource
+request if ${sdk_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*unityads\.unity3d\.com([\/\?#]|$)/ then reject(404)
+request if ${sdk_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*applovin\.com([\/\?#]|$)/ then reject(404)
+request if ${sdk_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*mintegral\.com([\/\?#]|$)/ then reject(404)
+request if ${sdk_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*chartboost\.com([\/\?#]|$)/ then reject(404)
+request if ${sdk_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*vungle\.com([\/\?#]|$)/ then reject(404)
+request if ${sdk_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*ironsrc\.com([\/\?#]|$)/ then reject(404)
+request if ${sdk_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*supersonicads\.com([\/\?#]|$)/ then reject(404)
+
+# > TalkingData
+request if ${tracking_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*talkingdata\.com([\/\?#]|$)/ then reject(404)
+# > 友盟 Umeng（仅日志域名）
+request if ${tracking_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*log\.umeng\.com([\/\?#]|$)/ then reject(404)
+request if ${tracking_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*ulog\.umeng\.com([\/\?#]|$)/ then reject(404)
+# > 神策 / GrowingIO
+request if ${tracking_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*sensorsdata\.cn([\/\?#]|$)/ then reject(404)
+request if ${tracking_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*growingio\.com([\/\?#]|$)/ then reject(404)
+
+# > bilibili
+request if ${bilibili_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*cm\.bilibili\.com([\/\?#]|$)/ then reject(404)
+
+# > 网易云音乐
+request if ${netease_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*ad\.music\.163\.com([\/\?#]|$)/ then reject(404)
+
+# > 小红书
+request if ${xiaohongshu_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*ads\.xiaohongshu\.com([\/\?#]|$)/ then reject(404)
+
+# > 京东
+request if ${jd_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*ad\.jd\.com([\/\?#]|$)/ then reject(404)
+
+# > 美团
+request if ${meituan_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*ads\.meituan\.com([\/\?#]|$)/ then reject(404)
+
+# > 拼多多
+request if ${pinduoduo_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*ads\.pinduoduo\.com([\/\?#]|$)/ then reject(404)
+
+# > 微博
+request if ${weibo_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*ads\.weibo\.com([\/\?#]|$)/ then reject(404)
+request if ${weibo_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\.)*ad\.weibo\.com([\/\?#]|$)/ then reject(404)
+
+[MITM]
+hostname = *.pangolin-sdk-toutiao.com, *.pangle.io, *.ad.toutiao.com, *.gdt.qq.com, adsmind.tc.qq.com, *.ad.ksapisrv.com, *.ksad.ksapisrv.com, *.mobads.baidu.com, *.mobads-logs.baidu.com, *.cpro.baidu.com, *.pos.baidu.com, *.tanx.com, *.googleads.g.doubleclick.net, *.pagead2.googlesyndication.com, *.adservice.google.com, *.unityads.unity3d.com, *.applovin.com, *.mintegral.com, *.chartboost.com, *.vungle.com, *.ironsrc.com, *.supersonicads.com, *.talkingdata.com, *.log.umeng.com, *.ulog.umeng.com, *.sensorsdata.cn, *.growingio.com, *.cm.bilibili.com, *.ad.music.163.com, *.ads.xiaohongshu.com, *.ad.jd.com, *.ads.meituan.com, *.ads.pinduoduo.com, *.ads.weibo.com, *.ad.weibo.com
+
+# ===== 说明（无专属域名，靠通用 SDK 开关）=====
+# 百度网盘走百度联盟；抖音/抖音商城走穿山甲（信息流广告在主 API，域名拦不了）
+# 淘宝/闲鱼/飞猪/一淘/阿里巴巴走 tanx；YouTube 走 Google Ads（视频内广告拦不了）
+# Spotify / Instagram / Threads / Telegram 广告在主 API，不写
+# 微信 / QQ 保守：不拦 qq.com / weixin 域名，只靠优量汇 gdt.qq.com（在通用 SDK 开关里）
