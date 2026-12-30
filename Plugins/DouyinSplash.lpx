@@ -1,0 +1,32 @@
+#!name=抖音开屏去广告
+#!desc=单独插件：拦抖音开屏广告配置接口（/api/ad/、/aweme/v*/ad/），需 MITM api*-normal-*.amemv.com。注意：MITM 该域名曾影响账号切换（mitm_failed），切换账号失败时关掉本插件。开屏素材已预加载缓存的，清抖音缓存或重装后才消失。
+#!author=@tomopte
+#!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d6/10/1b/d6101b5c-1f52-3623-2514-711a1eec0c87/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-85-220.png/512x512bb.png
+#!homepage=https://github.com/tomopte/Loon
+#!raw-url=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/DouyinSplash.lpx
+#!date=2026-12-30 14:12:21
+
+[Argument]
+douyin_splash_enable = switch,true,false,tag=抖音开屏-去广告开关,desc=关掉只停 Rewrite；Rule 域名拦截需关整个插件
+
+[Rule]
+# 穿山甲/巨量引擎广告域名（Rule 不受开关控制，关插件才停）
+DOMAIN-KEYWORD, pangolin, REJECT
+DOMAIN-SUFFIX, pangle.cn, REJECT
+DOMAIN-SUFFIX, pangle.io, REJECT
+DOMAIN-SUFFIX, oceanengine.com, REJECT
+DOMAIN-SUFFIX, oceanengine.cn, REJECT
+DOMAIN-SUFFIX, ad.toutiao.com, REJECT
+DOMAIN-SUFFIX, bds.snssdk.com, REJECT
+DOMAIN-SUFFIX, ctobsnssdk.com, REJECT
+
+[Rewrite]
+# 开屏广告配置：/api/ad/（含 /api/ad/splash/）、/motor/ad/
+request if ${douyin_splash_enable} == true && ${url} ~= /^https?:\/\/[\w-]+\.(amemv|snssdk)\.com\/(api|motor)\/ad\//i then reject_dict(200)
+# /aweme/v1/ad/、/aweme/v1/ads/ 等
+request if ${douyin_splash_enable} == true && ${url} ~= /^https?:\/\/[\w-]+\.amemv\.com\/aweme\/v\d\/ads?\//i then reject_dict(200)
+# 运营活动弹窗配置
+request if ${douyin_splash_enable} == true && ${url} ~= /^https?:\/\/[\w-]+\.snssdk\.com\/motor\/operation\/activity\/display\/config\/V2\//i then reject_dict(200)
+
+[MITM]
+hostname = api*-normal-*.amemv.com, aweme.snssdk.com
