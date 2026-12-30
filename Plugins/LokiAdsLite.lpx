@@ -4,7 +4,7 @@
 #!icon=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/image.png
 #!homepage=https://github.com/tomopte
 #!raw-url=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/LokiAdsLite.lpx
-#!date=2026-12-30 12:02:23
+#!date=2026-12-30 12:03:38
 
 [Argument]
 sdk_enable = switch,true,false,tag=通用广告SDK-去广告开关
@@ -564,6 +564,10 @@ request if ${netease_enable} == true && ${url} ~= /^https?:\/\/interface\d?\.mus
 
 request if ${netease_enable} == true && ${url} ~= /^https?:\/\/interface\d?\.music\.163\.com\/x?e?api\/(?:audiobook|dj|voicebook|listenbook)\/.*(?:popup|vip|reward|claim|activity|banner)/i then reject_dict(200)
 request if ${netease_enable} == true && ${url} ~= /^https?:\/\/interface\d?\.music\.163\.com\/x?e?api\/.*(?:audiobook|有声书).*(?:vip|popup|reward)/i then reject_dict(200)
+# > 网易云开屏广告（切后台回前台，开关 netease_enable）
+request if ${netease_enable} == true && ${url} ~= /^https?:\/\/(?:ipv4|interface\d?)\.music\.163\.com\/x?e?api\/ad(?:[\/?#]|$)/i then reject_dict(200)
+request if ${netease_enable} == true && ${url} ~= /^https?:\/\/(?:ipv4|interface\d?)\.music\.163\.com\/x?e?api\/sp\/flow\/popup/i then reject_dict(200)
+request if ${netease_enable} == true && ${url} ~= /^https?:\/\/(?:iad\.g\.163\.com|iad\.service\.163\.org|bdlog\.tanx\.com)([\/?#]|$)/i then reject(404)
 
 # > 网易大神（提取自原插件，开关 netease_godlike_enable）
 request if ${netease_godlike_enable} == true && ${url} ~= /^https:\/\/god\.gameyw\.netease\.com\/v\d\/ad/i then reject(404)
