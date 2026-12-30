@@ -1,7 +1,42 @@
 // Weidian popup cleanup (self-hosted for LokiAdsLite, clean-room)
 // Removes 新品礼包 / gift-pack popup config from thor.weidian.com
 // app-config / dialog responses by pattern, incl. new key variants.
+// Splash: structured empty response (preserve envelope/types, zero duration)
 (function () {
+  var url = (typeof $request !== "undefined" && $request && $request.url) || "";
+  if (!/ares\/home\.splash\//i.test(url)) return;
+  function empty(v, key) {
+    if (Array.isArray(v)) return [];
+    if (v && typeof v === "object") {
+      var o = {};
+      Object.keys(v).forEach(function (k) { o[k] = empty(v[k], k); });
+      return o;
+    }
+    if (typeof v === "number") return 0;
+    if (typeof v === "boolean") return false;
+    if (typeof v === "string") return "";
+    return v;
+  }
+  var root = null;
+  try { root = JSON.parse($response.body); } catch (e) {}
+  if (!root || typeof root !== "object") {
+    $done({ body: JSON.stringify({ status: { code: 0, message: "OK", description: "" }, result: { splashList: [], list: [], duration: 0, showDuration: 0 } }) });
+    return;
+  }
+  if (Array.isArray(root)) { $done({ body: "[]" }); return; }
+  var out = {};
+  Object.keys(root).forEach(function (k) {
+    if (/^(status|code|message|msg|timestamp|time|success|errorCode|errorMessage)$/i.test(k)) out[k] = root[k];
+    else out[k] = empty(root[k], k);
+  });
+  // Ensure common containers exist even if server omitted them
+  if (!("result" in out) && !("data" in out)) out.result = { splashList: [], list: [], duration: 0 };
+  $done({ body: JSON.stringify(out) });
+  // prevent gift-popup handler below from also running
+})();
+
+(function () {
+  if (/ares\/home\.splash\//i.test((typeof $request!=="undefined"&&$request&&$request.url)||"")) return;
   if (typeof $response === "undefined" || !$response || !$response.body) {
     $done({});
     return;
