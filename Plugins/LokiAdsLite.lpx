@@ -4,7 +4,7 @@
 #!icon=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/image.png
 #!homepage=https://github.com/tomopte
 #!raw-url=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/LokiAdsLite.lpx
-#!date=2026-12-30 13:56:51
+#!date=2026-12-30 14:46:01
 
 # ============================================================
 # LokiAds Lite 自改指南（改之前先看这里）
@@ -1590,8 +1590,8 @@ response if ${weidian_enable} == true && ${url} ~= /^https?:\/\/thor\.weidian\.c
 response if ${ithome_enable} == true && ${url} ~= /^https?:\/\/napi\.ithome\.com\/api\/(news\/index|topmenu\/getfeeds)/i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/ithome.js") with tag="ithome", timeout=10, requires_body=true
 response if ${ithome_enable} == true && ${url} ~= /^https?:\/\/m\.ithome\.com\//i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/ithome-inject.js") with tag="IT之家m站注入", timeout=10, requires_body=true
 
-# > 闲鱼首页营销卡片脚本（自托管 xianyu.js，删闲鱼币/鱼塘/游戏/签到/财报/图标行/回收，保留猜你喜欢）
-response if ${xianyu_enable} == true && ${url} ~= /^https?:\/\/(?:acs|g-acs)\.m\.goofish\.com\/gw\/(?:mtop\.taobao\.idle|mtop\.idle\.|com\.taobao\.idle)/i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/xianyu.js?v=202612301324") with tag="xianyu_home", timeout=10, requires_body=true
+# > 闲鱼首页脚本（自托管 xianyu.js，删营销卡片/图标行 + 带「广告」标签的推荐商品 bizType=ad，保留正常商品）
+response if ${xianyu_enable} == true && ${url} ~= /^https?:\/\/(?:acs|g-acs)\.m\.goofish\.com\/gw\/(?:mtop\.taobao\.idle|mtop\.idle\.|com\.taobao\.idle)/i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/xianyu.js?v=202612301446") with tag="xianyu_home", timeout=10, requires_body=true
 
 
 # > 网页去广告 WebPage 脚本（RuCu6 原插件合并，只留常用部分，开关 webpage_enable，脚本自托管 webpage_*.js）
