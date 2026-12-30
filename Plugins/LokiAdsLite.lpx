@@ -4,7 +4,7 @@
 #!icon=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/image.png
 #!homepage=https://github.com/tomopte
 #!raw-url=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/LokiAdsLite.lpx
-#!date=2026-12-30 16:50:46
+#!date=2026-12-30 21:03:13
 
 # ============================================================
 # LokiAds Lite 自改指南（改之前先看这里）
@@ -358,7 +358,6 @@ request if ${pinduoduo_enable} == true && ${url} ~= /^https?:\/\/([a-zA-Z0-9-]+\
 request if ${weidian_enable} == true && ${url} ~= /^https:\/\/thor\.weidian\.com\/ares\/home\.splash\//i then reject_dict(200)
 request if ${weidian_enable} == true && ${url} ~= /^https:\/\/thor\.weidian\.com\/ares\/app\.dialog\//i then reject_dict(200)
 request if ${weidian_enable} == true && ${url} ~= /^https:\/\/thor\.weidian\.com\/[^?]*\/(app\.dialog|home\.dialog|gift|newcomer|popup|floatWindow|redPacket)[^?]*\//i then reject_dict(200)
-request if ${weidian_enable} == true && ${url} ~= /^https:\/\/thor\.weidian\.com\/warlock\/recommend\.guessULike\//i then reject_dict(200)
 request if ${weidian_enable} == true && ${url} ~= /^https:\/\/thor\.weidian\.com\/poseidon\/exhibit\.spaceJson\//i then reject_dict(200)
 request if ${weidian_enable} == true && ${url} ~= /^https:\/\/thor\.weidian\.com\/feedserver\/feed\.similarRecFeeds\//i then reject_dict(200)
 request if ${weidian_enable} == true && ${url} ~= /^https:\/\/thor\.weidian\.com\/faith\/search\.(hotRecShadowWord|getProcessTopics)\//i then reject_dict(200)
@@ -1514,7 +1513,7 @@ response if ${quarkdrive_enable} == true && ${url} ~= /^https?:\/\/open-cms-api\
 response if ${umetrip_enable} == true && ${url} ~= /^https?:\/\/(bkclient|umerp|home|umehome|sns|appmsg|activity)\.umetrip\.com(\.cn)?\/gateway\/api\/umetrip\/native(?:\?.*)?$/i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/umetrip_ads.js?v=202612301312") with tag="umetrip_ads", timeout=30, requires_body=true, binary_body_mode=true
 
 # > 微店新品礼包弹窗脚本（自托管 weidian.js）
-response if ${weidian_enable} == true && ${url} ~= /^https?:\/\/thor\.weidian\.com\/[^?]*\/(getAppConfig|appConfig|config|dialog|gift|home)[^?]*\//i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/weidian.js") with tag="weidian_gift_popup", timeout=10, requires_body=true
+response if ${weidian_enable} == true && ${url} ~= /^https?:\/\/thor\.weidian\.com\/[^?]*\/(getAppConfig|appConfig)\//i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/weidian.js?v=202612302103") with tag="weidian_gift_popup", timeout=10, requires_body=true
 
 # > IT之家去广告脚本（自托管 ithome.js，移除轮播图/置顶/信息流广告；m站注入清理服务端直出广告）
 response if ${ithome_enable} == true && ${url} ~= /^https?:\/\/napi\.ithome\.com\/api\/(news\/index|topmenu\/getfeeds)/i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/ithome.js") with tag="ithome", timeout=10, requires_body=true
