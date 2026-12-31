@@ -224,6 +224,48 @@ function clean(node){
   }
   return node;
 }
+// Former [Rewrite] response.json.jq/delete lines, moved into the script
+// 2026-12-31: a matching Loon body rewrite suppresses the response script
+// for the same message, so search/home list responses (which carry the
+// ~livephoto~ marker into detail preload) never got stripLive() while
+// detail (no rewrite) did. Keep response handling script-only; request
+// reject_dict rewrites stay in the plugin (different phase).
+function applyRewrites(obj,url){
+  const d=obj&&obj.data; if(!d||typeof d!=="object") return;
+  const cardType=sec=>sec&&sec.data&&sec.data.clickParam&&sec.data.clickParam.args&&sec.data.clickParam.args.cardType;
+  if(url.includes("idlehome.widget.refresh.get")&&Array.isArray(d.homeTopList))
+    d.homeTopList=d.homeTopList.filter(x=>x&&x.sectionType==="kingkongDo");
+  if(url.includes("idle.user.strategy.list")) delete obj.data;
+  if(url.includes("idlehome.home.newitem.page")&&Array.isArray(d.sections))
+    d.sections=d.sections.filter(sec=>!["banner","mamaAD"].includes(cardType(sec)));
+  if(url.includes("idle.local.flow.plat.section")&&d.data&&Array.isArray(d.data.components))
+    d.data.components=d.data.components.filter(c=>c&&c.data&&c.data.template&&typeof c.data.template.name==="string"&&c.data.template.name.includes("fish_city_kingkong"));
+  if(url.includes("idle.local.home.top")&&d.data&&Array.isArray(d.data.components))
+    d.data.components=d.data.components.filter(c=>c&&c.key==="fish_home_second_stage_top_cardV3");
+  if(url.includes("idle.user.page.my.adapter")) delete d.ability;
+  if(url.includes("idlemtopsearch.search/")||url.includes("idlemtopsearch.search.")){
+    if(Array.isArray(d.resultList)){
+      if(url.includes("search.discover")) d.resultList=d.resultList.filter(x=>!x||x.type!=="MarketHotSpot");
+      else d.resultList=d.resultList.filter(x=>{
+        const bt=x&&x.data&&x.data.item&&x.data.item.main&&x.data.item.main.exContent&&x.data.item.main.exContent.dislikeFeedback&&x.data.item.main.exContent.dislikeFeedback.clickParam&&x.data.item.main.exContent.dislikeFeedback.clickParam.args&&x.data.item.main.exContent.dislikeFeedback.clickParam.args.bizType;
+        return bt!=="ad";
+      });
+    }
+    delete d.resultPrefixBar;
+  }
+  if(url.includes("idlemtopsearch.item.search.activate")&&Array.isArray(d.cardList))
+    for(const c of d.cardList) if(c&&c.cardData) delete c.cardData.hotwords;
+  if(url.includes("idlehome.home.circle.list")){
+    if(Array.isArray(d.circleList)) for(const c of d.circleList) if(c&&c.showInfo){ delete c.showInfo.titleImage; delete c.showInfo.atmosphereImageUrl; }
+    if(d.next&&Array.isArray(d.next.headList)){
+      d.next.headList=d.next.headList.filter(x=>x&&["main","market","IDLE_CIRCLE"].includes(x.bizCode));
+      for(const x of d.next.headList) if(x.showInfo) delete x.showInfo.rightTagImage;
+    }
+  }
+  if(url.includes("idlehome.magic.home.page.list")) delete d.topList;
+  if(url.includes("idle.trade.full.info")&&Array.isArray(d.components))
+    d.components=d.components.filter(c=>c&&["orderStatusVO","addressInfoVO","orderInfoVO"].includes(c.render));
+}
 let body=$response.body;
 try{
   const url=($request&&$request.url)||"";
@@ -255,7 +297,7 @@ try{
   // Strip live first and isolate clean(): a clean() error/timeout on a
   // large search/list payload must not discard the live stripping.
   if(noLiveEnabled()){ try{ stripLive(obj); }catch(e){} }
-  if(isIdle){ try{ clean(obj); }catch(e){} }
+  if(isIdle){ try{ applyRewrites(obj,url); }catch(e){} try{ clean(obj); }catch(e){} }
   body=JSON.stringify(obj);
   }
   // Raw-text marker strip last: covers nested/encoded strings stripLive
