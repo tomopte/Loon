@@ -4,7 +4,7 @@
 #!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/xianyu.png
 #!homepage=https://github.com/tomopte
 #!raw-url=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/Xianyu.lpx
-#!date=2026-12-31 01:07:44
+#!date=2026-12-31 09:43:23
 
 [Argument]
 xianyu_enable = switch,true,false,tag=闲鱼-去广告开关
@@ -27,26 +27,13 @@ AND,((URL-REGEX,"^http://.+/amdc/mobileDispatch"),(USER-AGENT,"%E9%97%B2%E9%B1%B
 [Rewrite]
 # > 闲鱼（提取自原插件，开关 xianyu_enable）
 request if ${xianyu_enable} == true && ${url} ~= /^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlecommerce\.splash\.ads\//i then reject_dict(200)
-response if ${xianyu_enable} == true && ${url} ~= /^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.home\.nextfresh\//i then response.json.jq(".data.sections |= map(select(.data.clickParam.args.cardType as $ct | $ct != \"homeMultiBanner\" and $ct != \"mamaAD\"))")
-response if ${xianyu_enable} == true && ${url} ~= /^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.widget\.refresh\.get\//i then response.json.jq(".data.homeTopList |= map(select(.sectionType == \"kingkongDo\"))")
-response if ${xianyu_enable} == true && ${url} ~= /^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.user\.strategy\.list\//i then response.json.jq("del(.data)")
 request if ${xianyu_enable} == true && ${url} ~= /^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.idle\.coin\.nextfresh\//i then reject_dict(200)
 # 猜你喜欢接口 idle.item.recommend.list 不能 reject（2026-12-30 日志实测被拦导致猜你喜欢整段消失），放行后由 xianyu.js 删其中广告卡
-response if ${xianyu_enable} == true && ${url} ~= /^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.home\.newitem\.page\//i then response.json.jq(".data.sections |= map(select(.data.clickParam.args.cardType as $ct | $ct != \"banner\" and $ct != \"mamaAD\"))")
+# 注意：不要加 response.json.jq/delete 类 body rewrite——命中的 body rewrite 会压制同方向 response script，搜索/首页列表的 ~livephoto~ 标记就剥不掉（2026-12-31）；原 jq 逻辑已移入 xianyu.js applyRewrites()
 request if ${xianyu_enable} == true && ${url} ~= /^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.local\.near\.by\.corner\.info\//i then reject_dict(200)
-response if ${xianyu_enable} == true && ${url} ~= /^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.local\.flow\.plat\.section\//i then response.json.jq(".data.data.components |= map(select(.data and (.data|type==\"object\") and .data.template and (.data.template|type==\"object\") and .data.template.name and (.data.template.name|type==\"string\") and (.data.template.name|contains(\"fish_city_kingkong\"))))")
-response if ${xianyu_enable} == true && ${url} ~= /^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.local\.home\.top\//i then response.json.jq(".data.data.components |= map(select(.key == \"fish_home_second_stage_top_cardV3\"))")
-response if ${xianyu_enable} == true && ${url} ~= /^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.idle\.user\.page\.my\.adapter\//i then response.json.jq("del(.data.ability)")
 request if ${xianyu_enable} == true && ${url} ~= /^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.item\.buy\.feeds\//i then reject_dict(200)
 request if ${xianyu_enable} == true && ${url} ~= /^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.search\.shade\//i then reject_dict(200)
-response if ${xianyu_enable} == true && ${url} ~= /^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.home\.circle\.list\//i then response.json.jq(".data.circleList[]?.showInfo |= del(.titleImage, .atmosphereImageUrl) | .data.next.headList |= map(select(.bizCode == \"main\" or .bizCode == \"market\" or .bizCode == \"IDLE_CIRCLE\")) | del(.data.next.headList[]?.showInfo.rightTagImage)")
-response if ${xianyu_enable} == true && ${url} ~= /^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.magic\.home\.page\.list\//i then response.json.delete("data.topList")
-response if ${xianyu_enable} == true && ${url} ~= /^https:\/\/g-acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.search\//i then response.json.jq(".data.resultList |= map(if .data.item.main.exContent.dislikeFeedback.clickParam.args.bizType == \"ad\" then empty else . end)")
-response if ${xianyu_enable} == true && ${url} ~= /^https:\/\/g-acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.search\//i then response.json.delete("data.resultPrefixBar")
-response if ${xianyu_enable} == true && ${url} ~= /^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.search\.discover\//i then response.json.jq(".data.resultList |= map(select(.type != \"MarketHotSpot\"))")
-response if ${xianyu_enable} == true && ${url} ~= /^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.item\.search\.activate\//i then response.json.jq(".data.cardList |= map(if has(\"cardData\") and (.cardData | has(\"hotwords\")) then .cardData |= del(.hotwords) else . end)")
 request if ${xianyu_enable} == true && ${url} ~= /^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.playboy\.recommend\//i then reject_dict(200)
-response if ${xianyu_enable} == true && ${url} ~= /^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.trade\.full\.info\//i then response.json.jq(".data.components |= map(select(.render | . == \"orderStatusVO\" or . == \"addressInfoVO\" or . == \"orderInfoVO\"))")
 
 request if ${xianyu_enable} == true && ${url} ~= /^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlecommerce\.splash\.async\.ads\//i then reject_dict(200)
 request if ${xianyu_enable} == true && ${url} ~= /^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.taobao\.idle\.home\.welcome/i then reject_dict(200)
@@ -54,7 +41,7 @@ request if ${xianyu_enable} == true && ${url} ~= /^https:\/\/guide-acs\.m\.taoba
 
 [Script]
 # > 闲鱼脚本（自托管 xianyu.js）：覆盖 acs/g-acs/guide-acs/rhdc-acs 全部 mtop 接口 + orange-dc 预加载通道（搜索/列表/推荐/预加载/详情，live 标记在进详情前就剥掉，含 imageInfos[].extraInfo 的 isH/isT 等短标记）；去广告 clean 只作用于 idle 接口，非 idle 响应无 live/extraInfo 标记时原样透传，不影响淘宝。orange-dc 若证书锁定出现 mitm_failed，删其 MITM hostname + QUIC 行即可
-response if ${xianyu_enable} == true && ${url} ~= /^https?:\/\/(?:(?:acs|g-acs|guide-acs|rhdc-acs)\.m\.(?:goofish|taobao)\.com\/gw\/(?:mtop\.|com\.taobao\.idle)|orange-dc\.m\.taobao\.com\/)/i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/xianyu.js?v=202612310107", {${xianyu_no_live}}) with tag="xianyu_home", timeout=10, requires_body=true
+response if ${xianyu_enable} == true && ${url} ~= /^https?:\/\/(?:(?:acs|g-acs|guide-acs|rhdc-acs)\.m\.(?:goofish|taobao)\.com\/gw\/(?:mtop\.|com\.taobao\.idle)|orange-dc\.m\.taobao\.com\/)/i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/xianyu.js?v=202612310943", {${xianyu_no_live}}) with tag="xianyu_home", timeout=10, requires_body=true
 
 [MITM]
 hostname = acs.m.goofish.com, g-acs.m.goofish.com, acs.m.taobao.com, g-acs.m.taobao.com, guide-acs.m.taobao.com, rhdc-acs.m.taobao.com, orange-dc.m.taobao.com
