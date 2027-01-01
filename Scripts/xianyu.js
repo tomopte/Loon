@@ -128,7 +128,7 @@ function stripLive(node){
   }
   return live||childLive;
 }
-const BAD = ["闲鱼币","神奇鱼塘","闲鱼游戏","现金签到","闲鱼个人财报","超强擦亮","托管无忧卖","闲鱼小法庭","闲鱼公约","每日赚币","签到领红包","1分钱领好礼","兑10元现金","借钱","闲鱼回收","猜你想卖","免费上门","竞拍价更高","预估赚","含补贴"];
+const BAD = ["闲鱼币","神奇鱼塘","闲鱼游戏","现金签到","闲鱼个人财报","超强擦亮","托管无忧卖","闲鱼小法庭","闲鱼公约","每日赚币","签到领红包","1分钱领好礼","兑10元现金","借钱","闲鱼回收","猜你想卖","免费上门","竞拍价更高","预估赚","含补贴","邀好友赚钱","邀请好友赚现金","让兴趣找到组织"];
 // 猜你喜欢 section markers: never delete the section wholesale (nested ad/marketing inside still cleaned)
 const GUESS = ["猜你喜欢","fish_home_guess","idlefish_guess","guess_you_like","guessYouLike","guessYouLove"];
 const KEEP = GUESS.concat(["idlefish_home_new_commodity_card","idlefish_home_new_content_card"]);
@@ -230,6 +230,32 @@ function clean(node){
 // ~livephoto~ marker into detail preload) never got stripLive() while
 // detail (no rewrite) did. Keep response handling script-only; request
 // reject_dict rewrites stay in the plugin (different phase).
+// My-page bottom cards (2027-01-01 screenshot: 邀好友赚钱/邀请好友赚现金
+// + 闲鱼圈子/让兴趣找到组织 on idle.user.page.my.adapter). Bottom-up
+// prune: children first, so a section holding these cards plus useful
+// entries keeps the useful entries; only card-sized nodes matching the
+// exact marketing phrases are dropped. Scoped to my.adapter in
+// applyRewrites so product titles elsewhere are never matched on 闲鱼圈子.
+const MYCARD=["邀好友赚钱","邀请好友赚现金","闲鱼圈子","让兴趣找到组织"];
+function pruneMyCards(node){
+  if(Array.isArray(node)){
+    const out=[];
+    for(const item of node){
+      const p=pruneMyCards(item);
+      if(p!==undefined && !(has(p,MYCARD) && str(p).length<4000)) out.push(p);
+    }
+    return out;
+  }
+  if(node && typeof node==="object"){
+    for(const k of Object.keys(node)){
+      const p=pruneMyCards(node[k]);
+      if(p && typeof p==="object" && has(p,MYCARD) && str(p).length<4000) delete node[k];
+      else node[k]=p;
+    }
+    return node;
+  }
+  return node;
+}
 function applyRewrites(obj,url){
   const d=obj&&obj.data; if(!d||typeof d!=="object") return;
   const cardType=sec=>sec&&sec.data&&sec.data.clickParam&&sec.data.clickParam.args&&sec.data.clickParam.args.cardType;
@@ -242,7 +268,7 @@ function applyRewrites(obj,url){
     d.data.components=d.data.components.filter(c=>c&&c.data&&c.data.template&&typeof c.data.template.name==="string"&&c.data.template.name.includes("fish_city_kingkong"));
   if(url.includes("idle.local.home.top")&&d.data&&Array.isArray(d.data.components))
     d.data.components=d.data.components.filter(c=>c&&c.key==="fish_home_second_stage_top_cardV3");
-  if(url.includes("idle.user.page.my.adapter")) delete d.ability;
+  if(url.includes("idle.user.page.my.adapter")){ delete d.ability; pruneMyCards(obj.data); }
   if(url.includes("idlemtopsearch.search/")||url.includes("idlemtopsearch.search.")){
     if(Array.isArray(d.resultList)){
       if(url.includes("search.discover")) d.resultList=d.resultList.filter(x=>!x||x.type!=="MarketHotSpot");
