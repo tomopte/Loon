@@ -236,25 +236,52 @@ function clean(node){
 // entries keeps the useful entries; only card-sized nodes matching the
 // exact marketing phrases are dropped. Scoped to my.adapter in
 // applyRewrites so product titles elsewhere are never matched on 闲鱼圈子.
-const MYCARD=["邀好友赚钱","邀请好友赚现金","闲鱼圈子","让兴趣找到组织"];
+const MYCARD=["邀好友赚钱","邀请好友赚现金","闲鱼圈子","让兴趣找到组织","免费短剧","闲鱼给物社","公益宝贝","捐闲置做公益","送闲置","真免费"];
 function pruneMyCards(node){
   if(Array.isArray(node)){
     const out=[];
     for(const item of node){
       const p=pruneMyCards(item);
-      if(p!==undefined && !(has(p,MYCARD) && str(p).length<4000)) out.push(p);
+      if(p!==undefined && !(has(p,MYCARD) && str(p).length<10000)) out.push(p);
     }
     return out;
   }
   if(node && typeof node==="object"){
     for(const k of Object.keys(node)){
       const p=pruneMyCards(node[k]);
-      if(p && typeof p==="object" && has(p,MYCARD) && str(p).length<4000) delete node[k];
+      if(p && typeof p==="object" && has(p,MYCARD) && str(p).length<10000) delete node[k];
       else node[k]=p;
     }
     return node;
   }
   return node;
+}
+// My-page sections whitelist (2027-01-01: blank carousel card survived the
+// text/blank prune -- oversized section -- and the bottom grid rotated to
+// 免费短剧/闲鱼给物社/公益宝贝 after 邀好友/闲鱼圈子 were pruned, so phrase
+// lists will always lag). Real shape (upstream kelee module, same
+// endpoint): data.container.sections[], each template.name like
+// my_fy<digits>_(header|user_info|trade|appraise|tools|...). Keep only
+// header/user_info/trade -- everything below 我的交易 (blank banner,
+// operation grid, appraise/tools) goes wholesale. A section carrying the
+// core stats/trade phrases is kept even if its template is renamed; if
+// nothing matches at all, leave sections untouched (defensive).
+const MYKEEP_TPL=/^my_fy[0-9]+_(header|user_info|trade)$/;
+const MYCORE=["我的收藏","历史浏览","我的交易","我发布的","鱼力值"];
+function pruneMySections(node,depth){
+  if(!node||typeof node!=="object"||(depth||0)>6) return;
+  if(Array.isArray(node)){ for(const item of node) pruneMySections(item,(depth||0)+1); return; }
+  for(const k of Object.keys(node)){
+    const v=node[k];
+    if(k==="sections"&&Array.isArray(v)&&v.some(s=>s&&s.template&&typeof s.template.name==="string"&&/^my_fy[0-9]+_/.test(s.template.name))){
+      const kept=v.filter(s=>{
+        const tn=s&&s.template&&s.template.name;
+        if(typeof tn==="string"&&MYKEEP_TPL.test(tn)) return true;
+        return has(s,MYCORE);
+      });
+      if(kept.length) node[k]=kept;
+    }else pruneMySections(v,(depth||0)+1);
+  }
 }
 // My-page blank card (2027-01-01 screenshot: large empty white card with
 // pagination dots between 我的交易 and 邀好友/闲鱼圈子). It is the banner/
@@ -287,7 +314,7 @@ function visibleText(node,depth){
 }
 function isBlankMyCard(node){
   if(!node||typeof node!=="object"||Array.isArray(node)) return false;
-  if(str(node).length>=8000) return false;
+  if(str(node).length>=30000) return false;
   const tpl=(node.template&&node.template.name)||node.sectionType||node.cardType||node.bizCode||node.render||"";
   if(typeof tpl==="string"&&BANNERTPL.test(tpl)) return true;
   const cardLike=("template" in node||"cardType" in node||"sectionType" in node||"bizCode" in node||"render" in node||
@@ -325,7 +352,7 @@ function applyRewrites(obj,url){
     d.data.components=d.data.components.filter(c=>c&&c.data&&c.data.template&&typeof c.data.template.name==="string"&&c.data.template.name.includes("fish_city_kingkong"));
   if(url.includes("idle.local.home.top")&&d.data&&Array.isArray(d.data.components))
     d.data.components=d.data.components.filter(c=>c&&c.key==="fish_home_second_stage_top_cardV3");
-  if(url.includes("idle.user.page.my.adapter")){ delete d.ability; pruneMyCards(obj.data); pruneBlankMyCards(obj.data); }
+  if(url.includes("idle.user.page.my.adapter")){ delete d.ability; pruneMySections(obj.data,0); pruneMyCards(obj.data); pruneBlankMyCards(obj.data); }
   if(url.includes("idlemtopsearch.search/")||url.includes("idlemtopsearch.search.")){
     if(Array.isArray(d.resultList)){
       if(url.includes("search.discover")) d.resultList=d.resultList.filter(x=>!x||x.type!=="MarketHotSpot");
