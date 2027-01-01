@@ -38,13 +38,14 @@
 
 ## 🚀 自用机场推荐
 
-以下三个机场均为本人实际使用过的服务，使用时间均已超过半年。基于个人使用经历整理，供有需要的朋友参考。
+以下为个人整理的机场服务（其中 GoFlybit、赔钱机场、良心云已实际使用超过半年），供有需要的朋友参考。
 
 | 服务名称 | 推荐入口 |
 |---|---|
 | **GoFlybit** | [注册 / 了解详情](https://goflybit.com/register?code=t1Cdipwa) |
 | **赔钱机场** | [注册 / 了解详情](https://xn--mes358aby2apfg.com/register?code=pckfSiLV&cover=sfw) |
 | **良心云** | [注册 / 了解详情](https://xn--9kqz23b19z.com/#/register?code=XYhUHgA0) |
+| **NIVA Network**（ISP 路线） | [注册 / 了解详情](https://nivagate.com/r/cqr6) |
 
 > **推广声明**
 >
