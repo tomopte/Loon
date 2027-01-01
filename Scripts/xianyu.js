@@ -256,6 +256,63 @@ function pruneMyCards(node){
   }
   return node;
 }
+// My-page blank card (2027-01-01 screenshot: large empty white card with
+// pagination dots between 我的交易 and 邀好友/闲鱼圈子). It is the banner/
+// operation carousel shell left after its marketing material is cleaned,
+// or an image-only banner whose material never renders. On my.adapter
+// every useful entry carries visible text （收藏/交易/我发布的/设置...), so
+// a card-sized node with no visible text at all -- or a banner/marketing/
+// carousel template regardless of text -- is safe to drop. Header (avatar
+// + nickname text) and icon entries (icon + title text) are kept.
+const BANNERTPL=/banner|marketing|operation|yunying|promo|carousel|swiper|activity|advert/i;
+const TEXTSKIP=/^(template|name|sectionType|cardType|bizCode|clickParam|args|id|type|key|render|style|version|url|link|href|picUrl|imageUrl|imgUrl|icon|iconUrl|bgColor|backgroundColor|color|height|width|ratio|scheme|target|jumpUrl|actionUrl)$/i;
+function visibleText(node,depth){
+  if((depth||0)>6||node===null||node===undefined) return "";
+  if(typeof node==="string"){
+    const t=node.trim();
+    if(/^https?:\/\//i.test(t)||/^#?[0-9a-f]{3,8}$/i.test(t)||/^[0-9._%/-]+$/.test(t)) return "";
+    return t.length>=2?t:"";
+  }
+  if(Array.isArray(node)) return node.map(v=>visibleText(v,(depth||0)+1)).join("");
+  if(typeof node==="object"){
+    let out="";
+    for(const k of Object.keys(node)){
+      if(TEXTSKIP.test(k)) continue;
+      out+=visibleText(node[k],(depth||0)+1);
+      if(out.length>=2) return out;
+    }
+    return out;
+  }
+  return "";
+}
+function isBlankMyCard(node){
+  if(!node||typeof node!=="object"||Array.isArray(node)) return false;
+  if(str(node).length>=8000) return false;
+  const tpl=(node.template&&node.template.name)||node.sectionType||node.cardType||node.bizCode||node.render||"";
+  if(typeof tpl==="string"&&BANNERTPL.test(tpl)) return true;
+  const cardLike=("template" in node||"cardType" in node||"sectionType" in node||"bizCode" in node||"render" in node||
+    "sections" in node||"components" in node||"cards" in node||"items" in node||"data" in node);
+  return cardLike && !visibleText(node,0);
+}
+function pruneBlankMyCards(node){
+  if(Array.isArray(node)){
+    const out=[];
+    for(const item of node){
+      const p=pruneBlankMyCards(item);
+      if(p!==undefined && !isBlankMyCard(p)) out.push(p);
+    }
+    return out;
+  }
+  if(node && typeof node==="object"){
+    for(const k of Object.keys(node)){
+      const p=pruneBlankMyCards(node[k]);
+      if(isBlankMyCard(p)) delete node[k];
+      else node[k]=p;
+    }
+    return node;
+  }
+  return node;
+}
 function applyRewrites(obj,url){
   const d=obj&&obj.data; if(!d||typeof d!=="object") return;
   const cardType=sec=>sec&&sec.data&&sec.data.clickParam&&sec.data.clickParam.args&&sec.data.clickParam.args.cardType;
@@ -268,7 +325,7 @@ function applyRewrites(obj,url){
     d.data.components=d.data.components.filter(c=>c&&c.data&&c.data.template&&typeof c.data.template.name==="string"&&c.data.template.name.includes("fish_city_kingkong"));
   if(url.includes("idle.local.home.top")&&d.data&&Array.isArray(d.data.components))
     d.data.components=d.data.components.filter(c=>c&&c.key==="fish_home_second_stage_top_cardV3");
-  if(url.includes("idle.user.page.my.adapter")){ delete d.ability; pruneMyCards(obj.data); }
+  if(url.includes("idle.user.page.my.adapter")){ delete d.ability; pruneMyCards(obj.data); pruneBlankMyCards(obj.data); }
   if(url.includes("idlemtopsearch.search/")||url.includes("idlemtopsearch.search.")){
     if(Array.isArray(d.resultList)){
       if(url.includes("search.discover")) d.resultList=d.resultList.filter(x=>!x||x.type!=="MarketHotSpot");
