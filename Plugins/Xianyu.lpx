@@ -1,10 +1,10 @@
 #!name=闲鱼去广告
-#!desc=闲鱼开屏/首页营销卡/广告商品/签到等过滤 + 详情页 Live Photo 禁播（自 LokiAds Lite 拆出，脚本自托管 xianyu.js）
+#!desc=闲鱼开屏/首页营销卡/广告商品/签到/我的页底部邀好友·闲鱼圈子卡等过滤 + 详情页 Live Photo 禁播（自 LokiAds Lite 拆出，脚本自托管 xianyu.js）
 #!author=@tomopte
 #!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/xianyu.png
 #!homepage=https://github.com/tomopte
 #!raw-url=https://raw.githubusercontent.com/tomopte/Loon/main/Plugins/Xianyu.lpx
-#!date=2026-12-31 09:43:23
+#!date=2027-01-01 10:18:14
 
 [Argument]
 xianyu_enable = switch,true,false,tag=闲鱼-去广告开关
@@ -41,7 +41,7 @@ request if ${xianyu_enable} == true && ${url} ~= /^https:\/\/guide-acs\.m\.taoba
 
 [Script]
 # > 闲鱼脚本（自托管 xianyu.js）：覆盖 acs/g-acs/guide-acs/rhdc-acs 全部 mtop 接口 + orange-dc 预加载通道（搜索/列表/推荐/预加载/详情，live 标记在进详情前就剥掉，含 imageInfos[].extraInfo 的 isH/isT 等短标记）；去广告 clean 只作用于 idle 接口，非 idle 响应无 live/extraInfo 标记时原样透传，不影响淘宝。orange-dc 若证书锁定出现 mitm_failed，删其 MITM hostname + QUIC 行即可
-response if ${xianyu_enable} == true && ${url} ~= /^https?:\/\/(?:(?:acs|g-acs|guide-acs|rhdc-acs)\.m\.(?:goofish|taobao)\.com\/gw\/(?:mtop\.|com\.taobao\.idle)|orange-dc\.m\.taobao\.com\/)/i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/xianyu.js?v=202612310943", {${xianyu_no_live}}) with tag="xianyu_home", timeout=10, requires_body=true
+response if ${xianyu_enable} == true && ${url} ~= /^https?:\/\/(?:(?:acs|g-acs|guide-acs|rhdc-acs)\.m\.(?:goofish|taobao)\.com\/gw\/(?:mtop\.|com\.taobao\.idle)|orange-dc\.m\.taobao\.com\/)/i then script("https://raw.githubusercontent.com/tomopte/Loon/main/Scripts/xianyu.js?v=202701011018", {${xianyu_no_live}}) with tag="xianyu_home", timeout=10, requires_body=true
 
 [MITM]
 hostname = acs.m.goofish.com, g-acs.m.goofish.com, acs.m.taobao.com, g-acs.m.taobao.com, guide-acs.m.taobao.com, rhdc-acs.m.taobao.com, orange-dc.m.taobao.com
